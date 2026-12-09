@@ -18,6 +18,13 @@ A lightweight, portable, self-contained Minecraft launcher written in Rust — l
 - **Accounts**: Microsoft OAuth Device Code login + Offline mode.
 - **Themes & Custom CSS**: Built-in themes (**Crafty Dark**, **Midnight**, **Mocha**, **Light**) plus live **Custom CSS** (`crafty_data/theme.css`).
 
+## Download
+
+Windows x64 builds are on the [Releases](https://github.com/whyfle/Crafty-Launcher/releases/latest) page:
+
+- **Installer** — `crafty-installer.exe`: per-user install with Start Menu and optional desktop shortcuts. Uninstalling keeps your `crafty_data/` folder unless you choose to delete it.
+- **Portable** — `crafty-windows-portable.exe`: single executable, no installation. Keeps all data in `crafty_data/` next to the exe.
+
 ## Build
 
 ```powershell
@@ -25,3 +32,19 @@ cargo build --release
 ```
 
 The standalone binary is built at `target/release/crafty.exe` (Windows GUI subsystem, no console window).
+
+## Package
+
+Builds the portable exe and the NSIS installer into `dist/`:
+
+```powershell
+.\scripts\build-release.ps1
+```
+
+Requires [NSIS](https://nsis.sourceforge.io/) with `makensis` on `PATH`, or set the `MAKENSIS` environment variable.
+
+The logo assets can be regenerated with:
+
+```powershell
+cargo run --release --example gen_logo
+```

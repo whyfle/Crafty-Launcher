@@ -1,4 +1,5 @@
 /target
+/dist
 crafty_data/
 *.exe
 *.pdb
