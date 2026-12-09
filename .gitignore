@@ -1,0 +1,6 @@
+/target
+crafty_data/
+*.exe
+*.pdb
+Thumbs.db
+.DS_Store
