@@ -1,6 +1,10 @@
-# Crafty
+<p align="center">
+  <img src="assets/logo.png" alt="Crafty Launcher logo" width="160">
+</p>
 
-A lightweight, portable, self-contained Minecraft launcher written in Rust with Modrinth integration, multi-instance support, Microsoft + Offline authentication, automatic Java installation, and CSS theming.
+# Crafty Launcher
+
+A lightweight, portable, self-contained Minecraft launcher written in Rust — like Prism Launcher, but faster and cooler — with Modrinth integration, multi-instance support, Microsoft + Offline authentication, automatic Java installation, and CSS theming.
 
 ## Features
 
