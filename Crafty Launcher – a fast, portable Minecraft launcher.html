@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crafty Launcher – a fast, portable Minecraft launcher</title>
+<meta name="claude:search" content="Landing page for Crafty Launcher, a lightweight portable Minecraft launcher written in Rust for Windows. Shows a live mock launcher window, a theme switcher (Crafty Dark, Midnight, Mocha, Light), feature list and download links. Similar to Prism Launcher or MultiMC pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#171e1b;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#93a69b;--accent:#74d17f;--on-accent:#0e1a12;
+  --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme]){--bg:#f3f2ec;--surface:#fff;--line:#dcdacd;--text:#1d2420;--muted:#5d6a62;--accent:#2b8a48;--on-accent:#fff;color-scheme:light}
+}
+:root[data-theme="crafty"]{--bg:#171e1b;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#93a69b;--accent:#74d17f;--on-accent:#0e1a12;color-scheme:dark}
+:root[data-theme="midnight"]{--bg:#0d1022;--surface:#161a33;--line:#272d57;--text:#e6e8ff;--muted:#8c93c4;--accent:#8c9bff;--on-accent:#0a0d24;color-scheme:dark}
+:root[data-theme="mocha"]{--bg:#251d19;--surface:#30261f;--line:#4a3a2f;--text:#f0e4d7;--muted:#b09b88;--accent:#e0a36c;--on-accent:#2a1a0c;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f3f2ec;--surface:#fff;--line:#dcdacd;--text:#1d2420;--muted:#5d6a62;--accent:#2b8a48;--on-accent:#fff;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;transition:background .25s,color .25s}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;text-decoration:none}
+.brand svg{width:30px;height:30px}
+nav .links{display:flex;gap:20px;font-size:.95rem;color:var(--muted)}
+nav .links a{text-decoration:none}nav .links a:hover{color:var(--text)}
+h1{font-size:clamp(2.6rem,7vw,5.2rem);line-height:.98;letter-spacing:-.03em;font-weight:800;margin:44px 0 18px;max-width:11ch}
+.lede{font-size:1.2rem;color:var(--muted);max-width:46ch;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.btn{display:inline-block;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;border:2px solid var(--accent);font-family:inherit;font-size:1rem;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn:hover{filter:brightness(1.1)}
+.note{color:var(--muted);font-size:.9rem;margin:0}
+.stage{margin:48px 0 0}
+.themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;color:var(--muted);font-size:.95rem}
+.themes button{font-family:inherit;font-size:.95rem;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.themes button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.win{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:200px 1fr;min-height:340px}
+.bar{grid-column:1/-1;display:flex;gap:7px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--line);display:block}
+.side{border-right:1px solid var(--line);padding:14px;font-size:.92rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.side b{color:var(--text);background:var(--bg);border-radius:8px;padding:8px 10px;font-weight:600}
+.side span{padding:8px 10px}
+.list{padding:8px 18px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.cube{width:40px;height:40px;border-radius:8px;background:var(--accent);opacity:.9;flex:none;display:grid;place-items:center;color:var(--on-accent);font-weight:800}
+.row .t{flex:1;min-width:0}
+.row .t strong{display:block}
+.row .t small{color:var(--muted)}
+.play{font-family:inherit;font-weight:600;padding:8px 18px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;min-width:92px}
+.play[data-on="1"]{background:var(--accent);color:var(--on-accent)}
+section{padding:72px 0 0}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.02em;margin:0 0 26px;line-height:1.1}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+.feat div{padding:20px 0;border-top:1px solid var(--line)}
+.feat h3{margin:0 0 4px;font-size:1.1rem}
+.feat p{margin:0;color:var(--muted)}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dl .box{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:24px}
+.dl h3{margin:0 0 6px}
+.dl p{color:var(--muted);margin:0 0 18px}
+code{background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:.88em}
+footer{margin-top:80px;padding:26px 0 34px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media (max-width:720px){
+  .win{grid-template-columns:1fr}.side{display:none}
+  .feat,.dl{grid-template-columns:1fr}
+  nav .links{gap:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#top" aria-label="Crafty Launcher home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" style="fill:var(--accent)"/><path d="M3 7l9 5v10l-9-5z" style="fill:var(--accent);opacity:.55"/><path d="M21 7l-9 5v10l9-5z" style="fill:var(--accent);opacity:.8"/></svg>
+      Crafty
+    </a>
+    <div class="links"><a href="#features">Features</a><a href="#download">Download</a><a href="https://github.com/whyfle/Crafty-Launcher">GitHub</a></div>
+  </nav>
+
+  <header id="top">
+    <h1>Minecraft, launched fast.</h1>
+    <p class="lede">Crafty is a lightweight launcher written in Rust. One exe, no setup, and everything you need for mods, modpacks and multiple instances.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Download for Windows</a>
+      <a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher">View on GitHub</a>
+    </div>
+    <p class="note">Windows x64 · installer or portable</p>
+
+    <div class="stage">
+      <div class="themes" role="group" aria-label="Preview a theme">
+        <span>Try a theme:</span>
+        <button data-t="crafty">Crafty Dark</button>
+        <button data-t="midnight">Midnight</button>
+        <button data-t="mocha">Mocha</button>
+        <button data-t="light">Light</button>
+      </div>
+      <div class="themes" role="group" aria-label="Choose a screen">
+        <span>Screen:</span>
+        <button data-v="play">Instances</button>
+        <button data-v="new">New instance</button>
+        <button data-v="mods">Mods</button>
+        <button data-v="packs">Modpacks</button>
+      </div>
+      <svg id="app" viewBox="0 0 1160 640" role="img" aria-label="Crafty Launcher window" style="width:100%;height:auto;display:block;font-family:system-ui,'Segoe UI',Ubuntu,sans-serif"></svg>
+    </div>
+  </header>
+
+  <section id="features">
+    <h2>Everything in one small exe</h2>
+    <div class="feat">
+      <div><h3>Portable by design</h3><p>All your data lives in <code>crafty_data/</code> next to the exe. Copy the folder to another PC and keep playing.</p></div>
+      <div><h3>Java sorts itself out</h3><p>Crafty downloads the right Eclipse Temurin JRE (8, 16, 17 or 21) the first time you launch.</p></div>
+      <div><h3>Many instances at once</h3><p>Create, manage and run several instances side by side.</p></div>
+      <div><h3>Every loader</h3><p>Vanilla, Fabric, Quilt, Forge, NeoForge and Evil Forge, plus <code>.mrpack</code> modpack installs.</p></div>
+      <div><h3>Modrinth built in</h3><p>Browse popular, updated and new projects. Install a mod and its dependencies in one click, and toggle mods on or off just as easily.</p></div>
+      <div><h3>Your accounts, your way</h3><p>Sign in with Microsoft using a device code, or play in offline mode.</p></div>
+      <div><h3>Themes and custom CSS</h3><p>Pick Crafty Dark, Midnight, Mocha or Light, or edit <code>crafty_data/theme.css</code> and watch it update live.</p></div>
+      <div><h3>Written in Rust</h3><p>Quick to open, easy on memory, and no console window getting in the way.</p></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2>Pick your flavor</h2>
+    <div class="dl">
+      <div class="box"><h3>Installer</h3><p>Per-user install with a Start Menu entry and an optional desktop shortcut. Uninstalling keeps your <code>crafty_data/</code> unless you choose to delete it.</p><a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get crafty-installer.exe</a></div>
+      <div class="box"><h3>Portable</h3><p>A single executable with no installation. Run it from a USB stick or any folder you like.</p><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get crafty-windows-portable.exe</a></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Crafty Launcher is made by whyfle. Not affiliated with Mojang or Microsoft.</span>
+    <span><a href="https://github.com/whyfle/Crafty-Launcher">Source on GitHub</a> · <a href="https://github.com/whyfle/Crafty-Launcher/issues">Report an issue</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var root=document.documentElement,btns=document.querySelectorAll('.themes button[data-t]');
+  function setTheme(t,save){
+    root.setAttribute('data-theme',t);
+    btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false')});
+    if(save){try{localStorage.setItem('crafty-theme',t)}catch(e){}}
+  }
+  var saved=null;try{saved=localStorage.getItem('crafty-theme')}catch(e){}
+  if(saved){setTheme(saved,false)}
+  else{setTheme(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'crafty',false)}
+  btns.forEach(function(b){b.addEventListener('click',function(){setTheme(b.dataset.t,true)})});
+  var A='var(--accent)',M='var(--muted)',X='var(--text)',L='var(--line)',S='var(--surface)',O='var(--on-accent)',B='var(--bg)';
+  var CUBE='<path d="M12 2l9 5-9 5-9-5z" style="fill:'+A+'"/><path d="M3 7l9 5v10l-9-5z" style="fill:'+A+';opacity:.55"/><path d="M21 7l-9 5v10l9-5z" style="fill:'+A+';opacity:.8"/>';
+  function R(x,y,w,h,f,s,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||0)+'" style="fill:'+f+(s?';stroke:'+s:'')+'"/>'}
+  function T(x,y,s,f,z,a){return '<text x="'+x+'" y="'+y+'" style="fill:'+f+';font-size:'+z+'px;white-space:pre" '+(a||'')+'>'+s+'</text>'}
+  function btn(x,y,w,s,h,c){h=h||20;return R(x,y,w,h,L,'',3)+T(x+w/2,y+h/2+4.5,s,c||X,13,'text-anchor="middle"')}
+  function pill(x,y,w,s,h){h=h||18;return R(x,y,w,h,A,'',3)+T(x+w/2,y+h/2+4.5,s,O,13,'text-anchor="middle"')}
+  function chrome(tab){
+    return R(.5,.5,1159,639,B,L,8)+'<g transform="translate(15,14) scale(.55)">'+CUBE+'</g>'+T(41,30,'Crafty',X,13)
+    +'<path d="M1026 25h10M1073 20h10v10h-10zM1118 20l10 10m0-10l-10 10" style="stroke:'+X+';fill:none"/>'
+    +'<g transform="translate(22,50) scale(.9)">'+CUBE+'</g>'+T(55,72,'Crafty',A,22)+'<path d="M119 48v30M1 88h1158M1 598h1158" style="stroke:'+L+'"/>'
+    +(tab==='play'?pill(130,54,30,'Play',20)+T(198,69,'Modrinth',X,13,'text-anchor="middle"'):T(145,69,'Play',X,13,'text-anchor="middle"')+pill(168,54,60,'Modrinth',20))
+    +btn(990,53,88,'Offline: Player')+btn(1086,53,54,'Settings')+T(19,617,'Showing 25 Modrinth results',M,12)+btn(1074,606,64,'Show Logs',18);
+  }
+  var EMPTY='No instances yet. Click \'+ New Instance\' above to create a Vanilla, Fabric, Quilt, Forge, NeoForge, Evil Forge, or Modrinth Modpack instance!';
+  function emptyBox(y){return R(18,y,778,24,'none',L,3)+T(25,y+17,EMPTY,X,12.5)}
+  function play(){return T(19,114,'Instances',M,18)+btn(1046,98,92,'+ New Instance')+emptyBox(129)}
+  function form(){
+    var h=T(19,114,'Instances',M,18)+btn(1046,98,92,'+ New Instance')+R(15,125,448,128,'none',L,4)
+    +T(21,150,'New Instance',X,16)+'<path d="M123 134v20" style="stroke:'+L+'"/>'+pill(133,136,100,'Custom / Loader')+T(245,150,'Modrinth Modpack',X,13)
+    +T(21,176,'Name:',M,13)+R(66,162,248,18,S,'',2)+T(71,176,'My Instance',X,13)
+    +T(21,199,'Minecraft:',M,13)+R(87,187,98,17,L,'',3)+T(93,200,'26.4',X,13)+'<path d="M168 192l5 6 5-6z" style="fill:'+X+'"/>'+R(196,189,13,13,'none',M,2)+T(215,200,'Snapshots',X,13)
+    +T(21,223,'Loader:',M,13);
+    [['Fabric',76],['Vanilla',150],['Quilt',198],['Forge',247],['NeoForge',305],['Evil Forge',393]].forEach(function(l,i){
+      h+='<circle cx="'+l[1]+'" cy="219" r="5" style="fill:none;stroke:'+M+'"/>'+(i?'':'<circle cx="76" cy="219" r="2.5" style="fill:'+X+'"/>')+T(l[1]+10,223,l[0],X,13);
+    });
+    return h+btn(21,232,76,'Create Instance',18,A)+btn(103,232,46,'Cancel',18)+emptyBox(264);
+  }
+  var MODS=[['Fabric API','modmuss50','298.8M',['fabric','library'],'Lightweight and modular API providing common hooks and intercompatibility measures utilized by mods using the Fabric toolchain.'],
+  ['Sodium','jellysquid3','262.3M',['fabric','neoforge','optimization','quilt'],'A high-performance rendering engine replacement for Minecraft, which greatly improves frame rates and reduces micro-stutter.'],
+  ['Iris Shaders','coderbot','201.1M',['decoration','fabric','neoforge','optimization'],'A modern shader pack loader for Minecraft intended to be compatible with existing OptiFine shader packs'],
+  ['Entity Culling','tr7zw','197.4M',['fabric','forge','neoforge'],'Using async path-tracing to hide Block-/Entities that are not visible'],
+  ['Cloth Config API','shedaniel','192.8M',['fabric','forge','library','neoforge'],'Configuration Library for Minecraft Mods']];
+  var PACKS=[['Fabulously Optimized','robotkoer','20.0M',['fabric','lightweight','multiplayer','optimization'],'Beautiful graphics, speedy performance and familiar features in a simple package. Deep Freeze alpha!'],
+  ['Zombie Invade 100 Days','FlameFire','15.5M',['challenging','combat','forge','multiplayer'],'Same as Forge Labs 100 Days Zombie Apocalypse in Minecraft'],
+  ['Cobblemon Official Modpack [Fabric]','CobbledStudios','11.6M',['adventure','fabric','lightweight','multiplayer'],'The official modpack of the Cobblemon mod, for Fabric!'],
+  ['COBBLEVERSE - Pokemon Adventure [Cobblemon]','LUMYVERSE','7.5M',['adventure','challenging','fabric','lightweight'],'Start a true Pokémon adventure in Minecraft: Cobblemon 1.8.4 | ALL 1025 Pokémon! | Mega Evolutions | Gyms and Badges'],
+  ['Better MC [FABRIC] - BMC2','SHXRKIE','3.8M',['adventure','combat','fabric','kitchen-sink'],"Version 1.20 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!"]];
+  function list(rows,packs){
+    var h=T(19,114,'Modrinth',M,18)+(packs?T(116,113,'Mods',X,13)+pill(157,99,64,'Modpacks'):pill(116,99,38,'Mods')+T(164,113,'Modpacks',X,13))
+    +'<path d="M233 99v18M19 168h1121" style="stroke:'+L+'"/>'+pill(243,99,52,'Popular')+T(307,113,'Recently Updated',X,13)+T(422,113,'Newest',X,13)
+    +R(19,127,308,17,S,'',2)+T(23,140,'Search Modrinth (leave empty for feed)...',M,12)+btn(335,127,98,'Search / Refresh',17);
+    h+=packs?T(19,159,'Installing a modpack will automatically create a new instance.',X,12.5)
+      :R(443,129,13,13,'none',M,2)+T(462,140,'Match selected instance',X,13)+T(19,159,'Create or select an instance in the Play tab first to install mods.','#e0a030',12.5);
+    rows.forEach(function(r,i){
+      var y=173+i*75;
+      h+=R(19,y,1121,69,S,L,4)+'<text x="25" y="'+(y+22)+'"><tspan style="fill:'+A+';font-size:16px">'+r[0]+'</tspan><tspan dx="10" style="fill:'+M+';font-size:13px">by '+r[1]+'  • '+r[2]+' downloads</tspan></text>'
+      +T(25,y+38,'['+r[3].join(']  [')+']',M,9)+T(25,y+58,r[4],X,13)+R(1090,y+26,48,17,L,'',3)+T(1114,y+39,'Install',M,12,'text-anchor="middle"');
+    });
+    return h;
+  }
+  var vb=document.querySelectorAll('.themes button[data-v]'),app=document.getElementById('app');
+  function show(v){
+    app.innerHTML=chrome(v==='play'||v==='new'?'play':'mod')+(v==='play'?play():v==='new'?form():list(v==='packs'?PACKS:MODS,v==='packs'));
+    vb.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false')});
+  }
+  vb.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
+  show('mods');
+})();
+</script>
+</body>
+</html>
