@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#171e1b;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#93a69b;--accent:#74d17f;--on-accent:#0e1a12;
+  --bg:#121614;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#93a69b;--accent:#74d17f;--on-accent:#0e1a12;
   --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:dark;
@@ -19,13 +19,13 @@
 @media (prefers-color-scheme:light){
   :root:not([data-theme]){--bg:#f3f2ec;--surface:#fff;--line:#dcdacd;--text:#1d2420;--muted:#5d6a62;--accent:#2b8a48;--on-accent:#fff;color-scheme:light}
 }
-:root[data-theme="crafty"]{--bg:#171e1b;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#93a69b;--accent:#74d17f;--on-accent:#0e1a12;color-scheme:dark}
+:root[data-theme="crafty"]{--bg:#121614;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#93a69b;--accent:#74d17f;--on-accent:#0e1a12;color-scheme:dark}
 :root[data-theme="midnight"]{--bg:#0d1022;--surface:#161a33;--line:#272d57;--text:#e6e8ff;--muted:#8c93c4;--accent:#8c9bff;--on-accent:#0a0d24;color-scheme:dark}
 :root[data-theme="mocha"]{--bg:#251d19;--surface:#30261f;--line:#4a3a2f;--text:#f0e4d7;--muted:#b09b88;--accent:#e0a36c;--on-accent:#2a1a0c;color-scheme:dark}
 :root[data-theme="light"]{--bg:#f3f2ec;--surface:#fff;--line:#dcdacd;--text:#1d2420;--muted:#5d6a62;--accent:#2b8a48;--on-accent:#fff;color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;transition:background .25s,color .25s}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;transition:background .25s,color .25s;position:relative;isolation:isolate}body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 52% 48% at 72% 42%,rgba(54,150,91,.13),transparent 72%),radial-gradient(ellipse 42% 38% at 12% 78%,rgba(42,112,75,.09),transparent 74%),#121614}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .wrap{max-width:1480px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
@@ -35,9 +35,9 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0
 nav .links{display:flex;gap:20px;font-size:.95rem;color:var(--muted)}
 nav .links a{text-decoration:none}nav .links a:hover{color:var(--text)}
 h1{font-size:clamp(2.6rem,5.6vw,5.6rem);line-height:.98;letter-spacing:-.03em;font-weight:800;margin:0 0 18px;max-width:10ch}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center;padding-top:20px;isolation:isolate;position:relative}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(30px,5vw,76px);align-items:center;min-height:100svh;padding:clamp(34px,6vh,72px) 0;isolation:isolate;position:relative}
 .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
-.fx i{position:absolute;width:var(--s);height:var(--s);left:var(--x);top:var(--y);background:var(--accent);opacity:.13;border-radius:3px;animation:drift var(--d) ease-in-out infinite alternate}
+.fx i{position:absolute;width:var(--s);height:var(--s);left:var(--x);top:var(--y);background:#55d58a;opacity:.10;border:1px solid rgba(106,230,155,.18);border-radius:2px;box-shadow:0 0 22px rgba(67,190,115,.12);animation:drift var(--d) ease-in-out infinite alternate}
 @keyframes drift{from{transform:translateY(0) rotate(0)}to{transform:translateY(-46px) rotate(60deg)}}
 @keyframes pulse{50%{opacity:.32;transform:scale(1.05)}}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
@@ -99,7 +99,7 @@ footer{margin-top:80px;padding:26px 0 34px;border-top:1px solid var(--line);colo
 .hero-brand svg{width:58px;height:58px;flex:none}
 .hero-brand span{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-.055em;line-height:1}
 h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
-.hero{padding-top:35px}
+.hero{padding-top:clamp(34px,6vh,72px)}
 .lede{max-width:42ch}
 .product-intro{max-width:760px;color:var(--muted);font-size:1.08rem;margin:-10px 0 30px}
 .product-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:stretch}
@@ -159,14 +159,6 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
 </head>
 <body>
 <div class="wrap">
-  <nav>
-    <a class="brand" href="#top" aria-label="Crafty Launcher home">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" style="fill:var(--accent)"/><path d="M3 7l9 5v10l-9-5z" style="fill:var(--accent);opacity:.55"/><path d="M21 7l-9 5v10l9-5z" style="fill:var(--accent);opacity:.8"/></svg>
-      Crafty
-    </a>
-    <div class="links"><a href="#inside">Preview</a><a href="#capabilities">Features</a><a href="#download">Download</a><a href="https://github.com/whyfle/Crafty-Launcher">GitHub</a></div>
-  </nav>
-
   <header id="top" class="hero">
     <div class="fx" aria-hidden="true"><i style="--s:28px;--x:4%;--y:72%;--d:7s"></i><i style="--s:16px;--x:38%;--y:12%;--d:5s"></i><i style="--s:40px;--x:46%;--y:80%;--d:9s"></i><i style="--s:20px;--x:62%;--y:4%;--d:6s"></i><i style="--s:24px;--x:92%;--y:60%;--d:8s"></i><i style="--s:14px;--x:20%;--y:30%;--d:4.5s"></i></div>
     <div class="copy">
