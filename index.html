@@ -89,6 +89,70 @@ footer{margin-top:80px;padding:26px 0 34px;border-top:1px solid var(--line);colo
 @media (min-width:721px) and (max-width:1100px){.feat{grid-template-columns:1fr 1fr}}
 @media (max-width:980px){.hero{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Expanded product presentation */
+.brand{gap:13px;font-size:1.55rem;letter-spacing:-.03em}
+.brand svg{width:42px;height:42px;filter:drop-shadow(0 5px 12px color-mix(in srgb,var(--accent) 25%,transparent))}
+.hero-brand{display:flex;align-items:center;gap:15px;margin:0 0 18px}
+.hero-brand svg{width:58px;height:58px;flex:none}
+.hero-brand span{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-.055em;line-height:1}
+h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
+.hero{padding-top:35px}
+.lede{max-width:42ch}
+.product-intro{max-width:760px;color:var(--muted);font-size:1.08rem;margin:-10px 0 30px}
+.product-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:stretch}
+.product-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.product-panel h3{margin:0 0 7px;font-size:1.12rem}
+.product-panel p{margin:0;color:var(--muted)}
+.mock-window{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#111719;color:#dce7e1;font:13px/1.45 system-ui,"Segoe UI",sans-serif;box-shadow:0 18px 45px #0002}
+.mock-title{height:30px;background:#1b2227;display:flex;align-items:center;gap:9px;padding:0 12px;color:#dce7e1}
+.mock-title .dot{width:9px;height:9px;background:#42bd83;border-radius:3px}
+.mock-nav{display:flex;align-items:center;gap:12px;padding:10px 13px;border-bottom:1px solid #39423f}
+.mock-logo{display:flex;align-items:center;gap:8px;color:#49b989;font-size:19px;font-weight:650}
+.mock-logo svg{width:23px;height:23px}
+.mock-tab{background:#2fbd80;color:#06251a;border-radius:3px;padding:3px 8px;font-size:12px}
+.mock-content{padding:13px}
+.mock-heading{font-size:18px;color:#c7d0cd;margin-bottom:8px}
+.mock-form{border:1px solid #46514c;border-radius:4px;padding:10px;max-width:100%}
+.mock-form-title{display:flex;gap:12px;align-items:center;margin-bottom:9px}
+.mock-chip{background:#2fbd80;color:#06251a;border-radius:3px;padding:2px 6px}
+.mock-field{display:flex;gap:9px;align-items:center;margin:7px 0;color:#aab4b0;flex-wrap:wrap}
+.mock-input{background:#0d1214;border-radius:2px;padding:2px 7px;min-width:120px;color:#dce7e1}
+.mock-radio{display:inline-flex;align-items:center;gap:5px}
+.mock-radio:before{content:"";width:10px;height:10px;border:1px solid #89958e;border-radius:50%;display:inline-block}
+.mock-radio.active:before{background:#45c68a;box-shadow:inset 0 0 0 2px #17201c}
+.mock-actions{display:flex;gap:7px;margin-top:8px}
+.mock-action{background:#3c4843;padding:3px 8px;border-radius:3px;color:#dce7e1}
+.mock-action.primary{background:#2fbd80;color:#06251a}
+.mock-settings{display:grid;grid-template-columns:1fr .78fr;gap:12px;align-items:start}
+.settings-window{padding:12px}
+.settings-section{border-bottom:1px solid #45504b;padding:8px 0}
+.settings-section:last-child{border:0}
+.settings-section h4{font-size:15px;font-weight:500;margin:0 0 6px;color:#dce7e1}
+.settings-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#aab4b0;margin:6px 0;font-size:12px}
+.settings-track{height:7px;width:86px;background:#303b45;border-radius:8px;display:inline-block;position:relative}
+.settings-track:after{content:"";position:absolute;width:13px;height:13px;top:-3px;left:8px;border-radius:50%;background:#c9d0d4}
+.theme-pill{background:#2fbd80;color:#06251a;border-radius:3px;padding:2px 7px}
+.account-window{padding:12px;min-height:180px}
+.account-window h4{margin:0 0 10px;font-weight:500}
+.account-option{display:inline-flex;gap:5px;align-items:center;margin-right:9px;color:#aab4b0}
+.account-option:before{content:"";width:9px;height:9px;border-radius:50%;border:1px solid #aab4b0}
+.account-option.active:before{background:#48c48a;box-shadow:inset 0 0 0 2px #17201c}
+.feature-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature-card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--surface)}
+.feature-icon{width:34px;height:34px;border-radius:9px;background:color-mix(in srgb,var(--accent) 18%,var(--surface));display:grid;place-items:center;color:var(--accent);font-weight:800;margin-bottom:14px}
+.feature-card h3{margin:0 0 6px}
+.feature-card p{margin:0;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:step}
+.step{border-top:1px solid var(--line);padding:17px 0}
+.step:before{counter-increment:step;content:"0" counter(step);color:var(--accent);font-weight:800;font-size:.9rem}
+.step h3{margin:8px 0 5px}.step p{margin:0;color:var(--muted)}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.faq details{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--surface)}
+.faq summary{font-weight:650;cursor:pointer}.faq p{color:var(--muted);margin:10px 0 0}
+@media(max-width:850px){.product-grid,.mock-settings{grid-template-columns:1fr}.feature-detail,.steps{grid-template-columns:1fr 1fr}.faq{grid-template-columns:1fr}}
+@media(max-width:560px){.feature-detail,.steps{grid-template-columns:1fr}.hero-brand svg{width:46px;height:46px}}
+
 </style>
 </head>
 <body>
@@ -98,14 +162,14 @@ footer{margin-top:80px;padding:26px 0 34px;border-top:1px solid var(--line);colo
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" style="fill:var(--accent)"/><path d="M3 7l9 5v10l-9-5z" style="fill:var(--accent);opacity:.55"/><path d="M21 7l-9 5v10l9-5z" style="fill:var(--accent);opacity:.8"/></svg>
       Crafty
     </a>
-    <div class="links"><a href="#features">Features</a><a href="#download">Download</a><a href="https://github.com/whyfle/Crafty-Launcher">GitHub</a></div>
+    <div class="links"><a href="#inside">Preview</a><a href="#capabilities">Features</a><a href="#download">Download</a><a href="https://github.com/whyfle/Crafty-Launcher">GitHub</a></div>
   </nav>
 
   <header id="top" class="hero">
     <div class="fx" aria-hidden="true"><i style="--s:28px;--x:4%;--y:72%;--d:7s"></i><i style="--s:16px;--x:38%;--y:12%;--d:5s"></i><i style="--s:40px;--x:46%;--y:80%;--d:9s"></i><i style="--s:20px;--x:62%;--y:4%;--d:6s"></i><i style="--s:24px;--x:92%;--y:60%;--d:8s"></i><i style="--s:14px;--x:20%;--y:30%;--d:4.5s"></i></div>
     <div class="copy">
-    <h1>Prism, but oxidized.</h1>
-    <p class="lede">Crafty is a lightweight launcher written in Rust. Made for Everyday use and pure performance.</p>
+    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span>Crafty Launcher</span></div><h1>Your Minecraft worlds, neatly in one place.</h1>
+    <p class="lede">A lightweight, portable Minecraft launcher built in Rust. Create instances, install loaders and browse Modrinth projects without wrestling with your setup.</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Download for Windows</a>
       <a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher">View on GitHub</a>
@@ -131,6 +195,63 @@ footer{margin-top:80px;padding:26px 0 34px;border-top:1px solid var(--line);colo
       <svg id="app" viewBox="0 0 1160 640" role="img" aria-label="Crafty Launcher window" style="width:100%;height:auto;display:block;font-family:system-ui,'Segoe UI',Ubuntu,sans-serif"></svg>
     </div>
   </header>
+
+
+  <section id="inside">
+    <h2>A closer look at Crafty</h2>
+    <p class="product-intro">A straightforward interface that keeps the important controls close: instance creation, Java settings, themes, storage and account options.</p>
+    <div class="product-grid">
+      <article class="product-panel">
+        <h3>Instance creation</h3>
+        <p>Choose a Minecraft version, pick a loader, name your instance and create it. Modrinth modpacks have their own install flow.</p>
+        <div class="mock-window" style="margin-top:16px">
+          <div class="mock-title"><span class="dot"></span>Crafty</div>
+          <div class="mock-nav"><div class="mock-logo"><svg viewBox="0 0 24 24"><path d="M12 2l9 5-9 5-9-5z" fill="#39bd86"/><path d="M3 7l9 5v10l-9-5z" fill="#39bd86" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="#39bd86" opacity=".8"/></svg>Crafty</div><span class="mock-tab">Play</span><span style="color:#aab4b0">Modrinth</span></div>
+          <div class="mock-content"><div class="mock-heading">Instances</div><div class="mock-form"><div class="mock-form-title"><b>New Instance</b><span style="color:#78837e">|</span><span class="mock-chip">Custom / Loader</span><span style="color:#aab4b0">Modrinth Modpack</span></div><div class="mock-field">Name: <span class="mock-input">My Instance</span></div><div class="mock-field">Minecraft: <span class="mock-input">26.4　⌄</span> <span>□ Snapshots</span></div><div class="mock-field">Loader: <span class="mock-radio active">Fabric</span><span class="mock-radio">Vanilla</span><span class="mock-radio">Quilt</span><span class="mock-radio">Forge</span><span class="mock-radio">NeoForge</span><span class="mock-radio">Evil Forge</span></div><div class="mock-actions"><span class="mock-action primary">Create Instance</span><span class="mock-action">Cancel</span></div></div><div style="border:1px solid #46514c;border-radius:4px;padding:7px;margin-top:9px;color:#89948f;font-size:12px">No instances yet. Create one to get started.</div></div>
+        </div>
+      </article>
+      <article class="product-panel">
+        <h3>Settings and accounts</h3>
+        <p>Manage memory allocation, Java, appearance, portable storage and your sign-in mode from compact settings windows.</p>
+        <div class="mock-settings" style="margin-top:16px">
+          <div class="mock-window settings-window"><div class="mock-title" style="margin:-12px -12px 8px">Crafty — Settings</div><div class="settings-section"><h4>Memory &amp; Java</h4><div class="settings-line">RAM Allocation <span class="settings-track"></span> <b>2048 MB</b></div><div class="settings-line">Extra JVM Args: <span class="mock-input">e.g. -XX:+UseG1GC</span></div><div class="settings-line">Java Path: <span class="mock-input">Auto-detect / Portable</span></div><div class="settings-line" style="color:#48c48a">Portable Java will auto-install on first launch.</div></div><div class="settings-section"><h4>Theme &amp; CSS</h4><div class="settings-line"><span class="theme-pill">Crafty Dark</span> Midnight　 Mocha　 Light</div></div><div class="settings-section"><h4>Storage &amp; Account</h4><div class="settings-line">Data: C:\Users\you\AppData\Local\Crafty</div><div class="settings-line">Microsoft Client ID: Default Crafty Azure Client ID</div></div></div>
+          <div class="mock-window account-window"><div class="mock-title" style="margin:-12px -12px 10px">Crafty — Account</div><h4>Choose an account mode</h4><div class="settings-line"><span class="account-option active">Offline Mode</span><span class="account-option">Microsoft Account</span></div><div class="settings-line">Offline Username: <span class="mock-input">Player</span></div></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="capabilities">
+    <h2>Built around the way you play</h2>
+    <p class="product-intro">Crafty keeps setup simple while giving you the controls you need when you want to customize a Minecraft installation.</p>
+    <div class="feature-detail">
+      <article class="feature-card"><div class="feature-icon">01</div><h3>Separate instances</h3><p>Keep different Minecraft versions, mod setups and worlds organized independently.</p></article>
+      <article class="feature-card"><div class="feature-icon">02</div><h3>Loader choice</h3><p>Set up Vanilla, Fabric, Quilt, Forge, NeoForge or Evil Forge from the instance creator.</p></article>
+      <article class="feature-card"><div class="feature-icon">03</div><h3>Modrinth integration</h3><p>Discover mods and modpacks, then install supported projects through the launcher.</p></article>
+      <article class="feature-card"><div class="feature-icon">04</div><h3>Java handled for you</h3><p>Let Crafty auto-detect Java or use its portable Java setup when needed.</p></article>
+      <article class="feature-card"><div class="feature-icon">05</div><h3>Flexible appearance</h3><p>Switch between built-in themes or customize the interface with CSS.</p></article>
+      <article class="feature-card"><div class="feature-icon">06</div><h3>Portable data</h3><p>Keep launcher data together in its data folder and move your setup more easily.</p></article>
+    </div>
+  </section>
+
+  <section id="getting-started">
+    <h2>From download to launch</h2>
+    <div class="steps">
+      <article class="step"><h3>Install or unpack</h3><p>Choose the Windows installer for a standard setup or the portable build for a folder-based setup.</p></article>
+      <article class="step"><h3>Create an instance</h3><p>Pick a Minecraft version and loader, or select a Modrinth modpack to get started.</p></article>
+      <article class="step"><h3>Configure and play</h3><p>Adjust memory, Java and appearance in Settings, then launch your instance.</p></article>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Quick questions</h2>
+    <div class="faq">
+      <details><summary>Is Crafty portable?</summary><p>Yes. The portable build is designed to run from a folder, with launcher data stored in its data directory.</p></details>
+      <details><summary>Which Minecraft loaders are supported?</summary><p>The instance creator lists Vanilla, Fabric, Quilt, Forge, NeoForge and Evil Forge.</p></details>
+      <details><summary>Can I install modpacks?</summary><p>Crafty includes a Modrinth Modpack creation flow for supported .mrpack files and projects.</p></details>
+      <details><summary>Can I customize the interface?</summary><p>Yes. Choose one of the built-in themes or use the Custom CSS option in settings.</p></details>
+    </div>
+  </section>
 
   <section id="features">
     <h2>Everything in one small exe</h2>
