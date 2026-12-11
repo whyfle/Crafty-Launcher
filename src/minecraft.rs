@@ -397,6 +397,105 @@ pub fn find_java(configured_path: &str) -> Option<PathBuf> {
     None
 }
 
+fn extract_zip_jre<B: AsRef<[u8]>>(bytes: B, target_dir: &Path) -> Result<()> {
+    let cursor = std::io::Cursor::new(bytes.as_ref());
+    let mut archive = zip::ZipArchive::new(cursor)?;
+    for i in 0..archive.len() {
+        let mut entry = archive.by_index(i)?;
+        if entry.is_dir() {
+            continue;
+        }
+        let name = entry.name().to_string();
+        // Strip top-level folder inside the Adoptium zip (e.g. "jdk-21.0.5+11-jre/")
+        let rel = match name.split_once('/') {
+            Some((_, rest)) if !rest.is_empty() => rest,
+            _ => continue,
+        };
+        if Path::new(rel).components().any(|c| {
+            matches!(
+                c,
+                std::path::Component::ParentDir
+                    | std::path::Component::RootDir
+                    | std::path::Component::Prefix(_)
+            )
+        }) {
+            continue;
+        }
+        let out_path = target_dir.join(rel);
+        if let Some(parent) = out_path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let mut out_file = fs::File::create(&out_path)?;
+        std::io::copy(&mut entry, &mut out_file)?;
+    }
+    Ok(())
+}
+
+fn extract_tar_gz_jre<B: AsRef<[u8]>>(bytes: B, target_dir: &Path) -> Result<()> {
+    let staging = target_dir.with_file_name(format!(
+        "{}-extracting-{}",
+        target_dir
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("jre"),
+        std::process::id()
+    ));
+    if staging.exists() {
+        fs::remove_dir_all(&staging)?;
+    }
+    fs::create_dir_all(&staging)?;
+
+    let decoder = flate2::read::GzDecoder::new(std::io::Cursor::new(bytes.as_ref()));
+    let mut archive = tar::Archive::new(decoder);
+    archive
+        .unpack(&staging)
+        .context("Failed to extract JRE archive")?;
+
+    if target_dir.exists() {
+        fs::remove_dir_all(target_dir)?;
+    }
+
+    let mut entries: Vec<PathBuf> = fs::read_dir(&staging)?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .collect();
+    // Adoptium tarballs contain a single top-level directory; flatten it.
+    if entries.len() == 1 && entries[0].is_dir() {
+        fs::rename(&entries[0], target_dir)?;
+    } else {
+        fs::create_dir_all(target_dir)?;
+        for entry in entries.drain(..) {
+            if let Some(name) = entry.file_name() {
+                fs::rename(&entry, target_dir.join(name))?;
+            }
+        }
+    }
+    let _ = fs::remove_dir_all(&staging);
+    Ok(())
+}
+
+#[cfg(unix)]
+fn make_java_executable(target_dir: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+
+    let bin_dir = target_dir.join("bin");
+    if let Ok(entries) = fs::read_dir(bin_dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_file() {
+                continue;
+            }
+            if let Ok(meta) = entry.metadata() {
+                let mut perms = meta.permissions();
+                perms.set_mode(perms.mode() | 0o755);
+                let _ = fs::set_permissions(&path, perms);
+            }
+        }
+    }
+}
+
+#[cfg(not(unix))]
+fn make_java_executable(_target_dir: &Path) {}
+
 pub async fn ensure_java(
     client: &Client,
     major: u32,
@@ -455,9 +554,12 @@ pub async fn ensure_java(
         .map(|a| a.binary.package)
         .ok_or_else(|| anyhow!("No Adoptium JRE {major} package found for {os}/{arch}"))?;
 
-    if !pkg.name.ends_with(".zip") {
+    let lower_name = pkg.name.to_ascii_lowercase();
+    let is_zip = lower_name.ends_with(".zip");
+    let is_tar_gz = lower_name.ends_with(".tar.gz") || lower_name.ends_with(".tgz");
+    if !is_zip && !is_tar_gz {
         return Err(anyhow!(
-            "Automatic extraction currently supports .zip JRE packages (got {}). Please set Java path in Settings.",
+            "Unsupported JRE package format ({}). Please set Java path in Settings.",
             pkg.name
         ));
     }
@@ -474,28 +576,18 @@ pub async fn ensure_java(
 
     on_progress(0.06, format!("Extracting portable Java {major}..."));
     let target_dir = java_dir().join(format!("jre-{major}"));
-    fs::create_dir_all(&target_dir)?;
-
-    let cursor = std::io::Cursor::new(bytes);
-    let mut archive = zip::ZipArchive::new(cursor)?;
-    for i in 0..archive.len() {
-        let mut entry = archive.by_index(i)?;
-        if entry.is_dir() {
-            continue;
-        }
-        let name = entry.name().to_string();
-        // Strip top-level folder inside the Adoptium zip (e.g. "jdk-21.0.5+11-jre/")
-        let rel = match name.split_once('/') {
-            Some((_, rest)) if !rest.is_empty() => rest,
-            _ => continue,
-        };
-        let out_path = target_dir.join(rel);
-        if let Some(parent) = out_path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        let mut out_file = fs::File::create(&out_path)?;
-        std::io::copy(&mut entry, &mut out_file)?;
+    fs::create_dir_all(java_dir())?;
+    if target_dir.exists() {
+        fs::remove_dir_all(&target_dir)?;
     }
+
+    if is_zip {
+        fs::create_dir_all(&target_dir)?;
+        extract_zip_jre(bytes, &target_dir)?;
+    } else {
+        extract_tar_gz_jre(bytes, &target_dir)?;
+    }
+    make_java_executable(&target_dir);
 
     if !portable.is_file() {
         return Err(anyhow!(

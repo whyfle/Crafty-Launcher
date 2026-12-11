@@ -4,12 +4,12 @@
 
 # Crafty Launcher
 
-A lightweight, portable, self-contained, Windows Minecraft launcher written in Rust — like Prism Launcher, but faster and cooler — with Modrinth integration, multi-instance support, Microsoft + Offline authentication, automatic Java installation, and CSS theming.
+A lightweight, portable, self-contained Minecraft launcher written in Rust — like Prism Launcher, but faster and cooler — with Modrinth integration, multi-instance support, Microsoft + Offline authentication, automatic Java installation, and CSS theming. Available for Windows and Linux.
 
 ## Features
 
-- **Portable & Self-Contained**: Stores all data (`crafty_data/`) next to `crafty.exe` — move it between PCs with zero setup.
-- **Auto-Install Java**: Automatically downloads and extracts the required Eclipse Temurin JRE (`8`, `16`, `17`, or `21`) on first launch.
+- **Portable & Self-Contained**: On Windows, stores all data (`crafty_data/`) next to `crafty.exe`; the Linux AppImage keeps `crafty_data/` next to the `.AppImage` — move it between PCs with zero setup.
+- **Auto-Install Java**: Automatically downloads and extracts the required Eclipse Temurin JRE (`8`, `16`, `17`, or `21`) on first launch. Linux `.tar.gz` JREs are extracted natively; no system Java required.
 - **Multi-Instance**: Create, manage, and launch multiple instances simultaneously.
 - **Loaders & Modpacks**:
   - **Vanilla**, **Fabric**, **Quilt**, **Forge**, **NeoForge**, and **Evil Forge**
@@ -20,10 +20,25 @@ A lightweight, portable, self-contained, Windows Minecraft launcher written in R
 
 ## Download
 
-Windows x64 builds are on the [Releases](https://github.com/whyfle/Crafty-Launcher/releases/latest) page:
+Builds for Windows and Linux are on the [Releases](https://github.com/whyfle/Crafty-Launcher/releases/latest) page. Linux packages are built against glibc 2.17 for broad distribution compatibility.
+
+### Windows
 
 - **Installer** — `crafty-installer.exe`: per-user install with Start Menu and optional desktop shortcuts. Uninstalling keeps your `crafty_data/` folder unless you choose to delete it.
 - **Portable** — `crafty-windows-portable.exe`: single executable, no installation. Keeps all data in `crafty_data/` next to the exe.
+
+### Linux
+
+- **AppImage** — `Crafty-Launcher-<version>-x86_64.AppImage`: portable build for any distribution. Make it executable and run it; `crafty_data/` is created next to the AppImage.
+- **Debian / Ubuntu** — `crafty-launcher_<version>_amd64.deb`: install with `sudo apt install ./crafty-launcher_<version>_amd64.deb`.
+- **Fedora / RHEL** — `crafty-launcher-<version>-1.x86_64.rpm`: install with `sudo dnf install ./crafty-launcher-<version>-1.x86_64.rpm`.
+
+Installed packages store data in `~/.local/share/crafty` (override with `CRAFTY_DATA_DIR`). You can also right-click the AppImage and choose *Integrate and run* in desktop environments that support it.
+
+```bash
+chmod +x Crafty-Launcher-*.AppImage
+./Crafty-Launcher-*.AppImage
+```
 
 ## Build
 
@@ -33,7 +48,16 @@ cargo build --release
 
 The standalone binary is built at `target/release/crafty.exe` (Windows GUI subsystem, no console window).
 
+On Linux:
+
+```bash
+cargo build --release
+./target/release/crafty
+```
+
 ## Package
+
+### Windows
 
 Builds the portable exe and the NSIS installer into `dist/`:
 
@@ -43,8 +67,23 @@ Builds the portable exe and the NSIS installer into `dist/`:
 
 Requires [NSIS](https://nsis.sourceforge.io/) with `makensis` on `PATH`, or set the `MAKENSIS` environment variable.
 
-The logo assets can be regenerated with:
+### Linux
+
+Builds the AppImage, `.deb`, and `.rpm` into `dist/linux/`:
+
+```bash
+./scripts/build-linux.sh
+```
+
+The script needs `dpkg-deb` (Debian/Ubuntu) and `rpmbuild` (Fedora/RHEL or the `rpm` package) for the native packages, and downloads `appimagetool` automatically. If FUSE is unavailable, it falls back to extract-and-run mode. Set `ARCH=arm64` to package an aarch64 build, or `SKIP_APPIMAGE=1` to build only the native packages.
+
+The logo and Linux icon sizes can be regenerated with:
 
 ```powershell
 cargo run --release --example gen_logo
+cargo run --release --example gen_icons
 ```
+
+## License
+
+MIT

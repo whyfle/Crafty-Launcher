@@ -110,14 +110,59 @@ impl LauncherConfig {
     }
 }
 
-pub fn data_dir() -> PathBuf {
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            return dir.join("crafty_data");
+fn portable_data_dir() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+
+    #[cfg(target_os = "linux")]
+    {
+        // deb/rpm installs live in system directories and must not write there.
+        const SYSTEM_DIRS: &[&str] = &[
+            "/usr/bin",
+            "/usr/local/bin",
+            "/usr/games",
+            "/usr/lib",
+            "/usr/lib64",
+            "/usr/libexec",
+            "/opt",
+            "/app",
+            "/nix/store",
+        ];
+        if SYSTEM_DIRS.iter().any(|p| {
+            let p = Path::new(p);
+            dir == p || dir.starts_with(p)
+        }) {
+            return None;
         }
     }
+
+    Some(dir.join("crafty_data"))
+}
+
+pub fn data_dir() -> PathBuf {
+    if let Ok(dir) = std::env::var("CRAFTY_DATA_DIR") {
+        let dir = dir.trim();
+        if !dir.is_empty() {
+            return PathBuf::from(dir);
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        // An AppImage runs from a read-only mount; keep data next to the .AppImage.
+        if let Ok(appimage) = std::env::var("APPIMAGE") {
+            if let Some(parent) = Path::new(&appimage).parent() {
+                return parent.join("crafty_data");
+            }
+        }
+    }
+
+    if let Some(dir) = portable_data_dir() {
+        return dir;
+    }
+
     if let Some(proj) = ProjectDirs::from("dev", "whyfle", "crafty") {
-        proj.data_local_dir().to_path_buf()
+        proj.data_dir().to_path_buf()
     } else {
         PathBuf::from("crafty_data")
     }

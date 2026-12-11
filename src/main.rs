@@ -1,4 +1,4 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod app;
 mod auth;
@@ -20,12 +20,13 @@ fn main() -> eframe::Result<()> {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([940.0, 650.0])
             .with_min_inner_size([720.0, 480.0])
-            .with_icon(icon),
+            .with_icon(icon)
+            .with_app_id("crafty-launcher"),
         ..Default::default()
     };
 
     eframe::run_native(
-        "Crafty",
+        "Crafty Launcher",
         options,
         Box::new(|cc| Ok(Box::new(LauncherApp::new(cc)))),
     )
