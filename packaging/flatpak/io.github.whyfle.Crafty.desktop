@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Crafty Launcher
+GenericName=Minecraft Launcher
+Comment=A fast, self-contained Minecraft launcher written in Rust
+Exec=crafty-launcher
+Icon=io.github.whyfle.Crafty
+Terminal=false
+Categories=Game;
+Keywords=minecraft;launcher;mods;modrinth;
+StartupWMClass=io.github.whyfle.Crafty

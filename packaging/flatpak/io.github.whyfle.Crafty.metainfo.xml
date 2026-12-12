@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.whyfle.Crafty</id>
+  <name>Crafty Launcher</name>
+  <summary>Fast, self-contained Minecraft launcher</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.whyfle">
+    <name>whyfle</name>
+  </developer>
+  <description>
+    <p>
+      Crafty Launcher is a lightweight Minecraft launcher written in Rust, with
+      Modrinth integration, multiple instances, Microsoft and offline accounts,
+      automatic Java installation and CSS theming.
+    </p>
+    <ul>
+      <li>Vanilla, Fabric, Quilt, Forge, NeoForge and Evil Forge instances</li>
+      <li>Install Modrinth modpacks (.mrpack), mods and their dependencies</li>
+      <li>Downloads the right Java runtime for each Minecraft version</li>
+      <li>Built-in themes plus live custom CSS</li>
+    </ul>
+    <p>Crafty Launcher is not affiliated with Mojang or Microsoft.</p>
+  </description>
+  <launchable type="desktop-id">io.github.whyfle.Crafty.desktop</launchable>
+  <provides>
+    <binary>crafty-launcher</binary>
+  </provides>
+  <url type="homepage">https://github.com/whyfle/Crafty-Launcher</url>
+  <url type="bugtracker">https://github.com/whyfle/Crafty-Launcher/issues</url>
+  <keywords>
+    <keyword>minecraft</keyword>
+    <keyword>launcher</keyword>
+    <keyword>modrinth</keyword>
+    <keyword>mods</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-11"/>
+  </releases>
+</component>

@@ -32,8 +32,9 @@ Builds for Windows and Linux are on the [Releases](https://github.com/whyfle/Cra
 - **AppImage** — `Crafty-Launcher-<version>-x86_64.AppImage`: portable build for any distribution. Make it executable and run it; `crafty_data/` is created next to the AppImage.
 - **Debian / Ubuntu** — `crafty-launcher_<version>_amd64.deb`: install with `sudo apt install ./crafty-launcher_<version>_amd64.deb`.
 - **Fedora / RHEL** — `crafty-launcher-<version>-1.x86_64.rpm`: install with `sudo dnf install ./crafty-launcher-<version>-1.x86_64.rpm`.
+- **Flatpak** — `Crafty-Launcher-<version>-x86_64.flatpak`: install with `flatpak install --user ./Crafty-Launcher-<version>-x86_64.flatpak`, then run `flatpak run io.github.whyfle.Crafty`. The runtime is fetched from Flathub.
 
-Installed packages store data in `~/.local/share/crafty` (override with `CRAFTY_DATA_DIR`). You can also right-click the AppImage and choose *Integrate and run* in desktop environments that support it.
+Installed packages store data in `~/.local/share/crafty` (override with `CRAFTY_DATA_DIR`); the Flatpak keeps it in `~/.var/app/io.github.whyfle.Crafty/data/crafty`. You can also right-click the AppImage and choose *Integrate and run* in desktop environments that support it.
 
 ```bash
 chmod +x Crafty-Launcher-*.AppImage
@@ -76,6 +77,14 @@ Builds the AppImage, `.deb`, and `.rpm` into `dist/linux/`:
 ```
 
 The script needs `dpkg-deb` (Debian/Ubuntu) and `rpmbuild` (Fedora/RHEL or the `rpm` package) for the native packages, and downloads `appimagetool` automatically. If FUSE is unavailable, it falls back to extract-and-run mode. Set `ARCH=arm64` to package an aarch64 build, or `SKIP_APPIMAGE=1` to build only the native packages.
+
+The Flatpak is built separately into the same folder (needs `flatpak` and `flatpak-builder`):
+
+```bash
+./scripts/build-flatpak.sh
+```
+
+`packaging/flatpak/cargo-sources.json` pins every crate from `Cargo.lock` so the Flatpak builds offline. Regenerate it whenever `Cargo.lock` changes — the command is at the top of the manifest.
 
 The logo and Linux icon sizes can be regenerated with:
 

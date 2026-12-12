@@ -5,3 +5,4 @@ crafty_data/
 *.pdb
 Thumbs.db
 .DS_Store
+.flatpak-builder/
