@@ -36,11 +36,13 @@ STAGE="$DIST/linux-stage"
 echo "==> Building Crafty Launcher $VERSION for Linux ($ARCH)"
 if [[ "${USE_ZIGBUILD:-0}" == "1" ]]; then
     case "$ARCH" in
-        x86_64 | amd64) ZIG_TARGET="x86_64-unknown-linux-gnu.${GLIBC_VERSION:-2.17}" ;;
-        aarch64 | arm64) ZIG_TARGET="aarch64-unknown-linux-gnu.${GLIBC_VERSION:-2.17}" ;;
+        x86_64 | amd64) RUST_TRIPLE="x86_64-unknown-linux-gnu" ;;
+        aarch64 | arm64) RUST_TRIPLE="aarch64-unknown-linux-gnu" ;;
     esac
-    cargo zigbuild --release --locked --target "$ZIG_TARGET"
-    BIN="target/${ZIG_TARGET%.*}/release/crafty"
+    # zig appends the glibc version to the target, but cargo's output folder
+    # only uses the plain triple.
+    cargo zigbuild --release --locked --target "$RUST_TRIPLE.${GLIBC_VERSION:-2.17}"
+    BIN="target/$RUST_TRIPLE/release/crafty"
 else
     cargo build --release --locked
     BIN="target/release/crafty"
