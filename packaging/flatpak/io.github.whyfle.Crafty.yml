@@ -1,0 +1,58 @@
+# Flatpak manifest for Crafty Launcher.
+# Build locally with ./scripts/build-flatpak.sh (needs flatpak + flatpak-builder).
+#
+# cargo-sources.json pins every crate from Cargo.lock so the build is fully
+# offline. Regenerate it whenever Cargo.lock changes:
+#   curl -fsSLO https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/master/cargo/flatpak-cargo-generator.py
+#   python3 flatpak-cargo-generator.py Cargo.lock -o packaging/flatpak/cargo-sources.json
+app-id: io.github.whyfle.Crafty
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: crafty-launcher
+
+finish-args:
+  # Display: Wayland first, X11 only when there is no Wayland session.
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  # Minecraft renders with OpenGL and plays sound from inside the sandbox.
+  - --device=dri
+  - --socket=pulseaudio
+  # Mojang/Modrinth/Microsoft downloads, Java download and multiplayer.
+  - --share=network
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/crafty/cargo
+
+modules:
+  - name: crafty
+    buildsystem: simple
+    build-commands:
+      # flatpak-cargo-generator writes cargo/config; cargo wants config.toml.
+      - if [ -f cargo/config ]; then mv cargo/config cargo/config.toml; fi
+      - cargo --offline fetch --manifest-path Cargo.toml --locked
+      - cargo --offline build --release --locked
+      - install -Dm755 target/release/crafty /app/bin/crafty-launcher
+      - install -Dm644 packaging/flatpak/io.github.whyfle.Crafty.desktop /app/share/applications/io.github.whyfle.Crafty.desktop
+      - install -Dm644 packaging/flatpak/io.github.whyfle.Crafty.metainfo.xml /app/share/metainfo/io.github.whyfle.Crafty.metainfo.xml
+      - |
+        for size in 16 24 32 48 64 128 256 512; do
+          install -Dm644 assets/icons/${size}x${size}/crafty-launcher.png \
+            /app/share/icons/hicolor/${size}x${size}/apps/io.github.whyfle.Crafty.png
+        done
+      - install -Dm644 LICENSE /app/share/licenses/io.github.whyfle.Crafty/LICENSE
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - .git
+          - .flatpak-builder
+          - target
+          - dist
+          - crafty_data
+      - cargo-sources.json

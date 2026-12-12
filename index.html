@@ -6,26 +6,27 @@
 <title>Crafty Launcher – a fast, portable Minecraft launcher</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 21 7 12 12 3 7Z' fill='%2339bd86'/%3E%3Cpath d='M3 7 12 12V22L3 17Z' fill='%23228a60'/%3E%3Cpath d='M21 7 12 12V22L21 17Z' fill='%232eaa78'/%3E%3C/svg%3E">
 <link rel="shortcut icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 21 7 12 12 3 7Z' fill='%2339bd86'/%3E%3Cpath d='M3 7 12 12V22L3 17Z' fill='%23228a60'/%3E%3Cpath d='M21 7 12 12V22L21 17Z' fill='%232eaa78'/%3E%3C/svg%3E">
-<meta name="claude:search" content="Landing page for Crafty Launcher, a lightweight portable Minecraft launcher written in Rust for Windows. Shows a live mock launcher window, a theme switcher (Crafty Dark, Midnight, Mocha, Light), feature list and download links. Similar to Prism Launcher or MultiMC pages.">
+<meta name="claude:search" content="Landing page for Crafty Launcher, a lightweight portable Minecraft launcher written in Rust for Windows and Linux. Shows a live mock launcher window, a theme switcher (Crafty Dark, Midnight, Mocha, Light), feature list and download links for Windows (installer, portable) and Linux (AppImage, deb, rpm, Flatpak). Similar to Prism Launcher or MultiMC pages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#121614;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#93a69b;--accent:#74d17f;--on-accent:#0e1a12;
+  --bg:#121614;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#9bada2;--accent:#74d17f;--on-accent:#0e1a12;
+  --ctl:#68756f;--warn:#e0a030;--glow-a:rgba(54,150,91,.13);--glow-b:rgba(42,112,75,.09);
   --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){
-  :root:not([data-theme]){--bg:#f3f2ec;--surface:#fff;--line:#dcdacd;--text:#1d2420;--muted:#5d6a62;--accent:#2b8a48;--on-accent:#fff;color-scheme:light}
+  :root:not([data-theme]){--bg:#f3f2ec;--surface:#fff;--line:#dcdacd;--text:#1d2420;--muted:#556159;--accent:#216a37;--on-accent:#fff;--ctl:#888a81;--warn:#79561a;--glow-a:rgba(33,106,55,.10);--glow-b:rgba(33,106,55,.06);color-scheme:light}
 }
-:root[data-theme="crafty"]{--bg:#121614;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#93a69b;--accent:#74d17f;--on-accent:#0e1a12;color-scheme:dark}
-:root[data-theme="midnight"]{--bg:#0d1022;--surface:#161a33;--line:#272d57;--text:#e6e8ff;--muted:#8c93c4;--accent:#8c9bff;--on-accent:#0a0d24;color-scheme:dark}
-:root[data-theme="mocha"]{--bg:#251d19;--surface:#30261f;--line:#4a3a2f;--text:#f0e4d7;--muted:#b09b88;--accent:#e0a36c;--on-accent:#2a1a0c;color-scheme:dark}
-:root[data-theme="light"]{--bg:#f3f2ec;--surface:#fff;--line:#dcdacd;--text:#1d2420;--muted:#5d6a62;--accent:#2b8a48;--on-accent:#fff;color-scheme:light}
+:root[data-theme="crafty"]{--bg:#121614;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#9bada2;--accent:#74d17f;--on-accent:#0e1a12;--ctl:#68756f;--warn:#e0a030;--glow-a:rgba(54,150,91,.13);--glow-b:rgba(42,112,75,.09);color-scheme:dark}
+:root[data-theme="midnight"]{--bg:#0d1022;--surface:#161a33;--line:#272d57;--text:#e6e8ff;--muted:#9096c6;--accent:#8c9bff;--on-accent:#0a0d24;--ctl:#62678b;--warn:#e0a030;--glow-a:rgba(110,125,255,.13);--glow-b:rgba(80,95,210,.09);color-scheme:dark}
+:root[data-theme="mocha"]{--bg:#251d19;--surface:#30261f;--line:#4a3a2f;--text:#f0e4d7;--muted:#baa694;--accent:#e0a36c;--on-accent:#2a1a0c;--ctl:#817266;--warn:#e0a030;--glow-a:rgba(224,163,108,.12);--glow-b:rgba(180,120,70,.09);color-scheme:dark}
+:root[data-theme="light"]{--bg:#f3f2ec;--surface:#fff;--line:#dcdacd;--text:#1d2420;--muted:#556159;--accent:#216a37;--on-accent:#fff;--ctl:#888a81;--warn:#79561a;--glow-a:rgba(33,106,55,.10);--glow-b:rgba(33,106,55,.06);color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;transition:background .25s,color .25s;position:relative;isolation:isolate}body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 52% 48% at 72% 42%,rgba(54,150,91,.13),transparent 72%),radial-gradient(ellipse 42% 38% at 12% 78%,rgba(42,112,75,.09),transparent 74%),#121614}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;transition:background .25s,color .25s;position:relative;isolation:isolate}body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg);background:radial-gradient(ellipse 52% 48% at 72% 42%,var(--glow-a),transparent 72%),radial-gradient(ellipse 42% 38% at 12% 78%,var(--glow-b),transparent 74%),var(--bg)}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .wrap{max-width:1480px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
@@ -35,7 +36,7 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0
 nav .links{display:flex;gap:20px;font-size:.95rem;color:var(--muted)}
 nav .links a{text-decoration:none}nav .links a:hover{color:var(--text)}
 h1{font-size:clamp(2.6rem,5.6vw,5.6rem);line-height:.98;letter-spacing:-.03em;font-weight:800;margin:0 0 18px;max-width:10ch}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(30px,5vw,76px);align-items:center;min-height:100svh;padding:clamp(34px,6vh,72px) 0;isolation:isolate;position:relative}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(30px,5vw,76px);align-items:center;min-height:100vh;min-height:100svh;padding:clamp(34px,6vh,72px) 0;isolation:isolate;position:relative}
 .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
 .fx i{position:absolute;width:var(--s);height:var(--s);left:var(--x);top:var(--y);background:#55d58a;opacity:.10;border:1px solid rgba(106,230,155,.18);border-radius:2px;box-shadow:0 0 22px rgba(67,190,115,.12);animation:drift var(--d) ease-in-out infinite alternate}
 @keyframes drift{from{transform:translateY(0) rotate(0)}to{transform:translateY(-46px) rotate(60deg)}}
@@ -47,14 +48,14 @@ h1{font-size:clamp(2.6rem,5.6vw,5.6rem);line-height:.98;letter-spacing:-.03em;fo
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
 .btn{display:inline-block;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;border:2px solid var(--accent);font-family:inherit;font-size:1rem;cursor:pointer}
 .btn.primary{background:var(--accent);color:var(--on-accent)}
-.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--ctl)}
 .btn{transition:transform .15s}.btn:hover{filter:brightness(1.1);transform:translateY(-2px)}
 .note{color:var(--muted);font-size:.9rem;margin:0}
 .stage{margin:0;position:relative;isolation:isolate;min-width:0}
 .stage::before{content:"";position:absolute;inset:-6%;z-index:-1;background:radial-gradient(closest-side,var(--accent),transparent);opacity:.18;animation:pulse 6s ease-in-out infinite}
 #app [data-go]{transition:opacity .15s}#app [data-go]:hover{opacity:.75}
 .themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;color:var(--muted);font-size:.95rem}
-.themes button{font-family:inherit;font-size:.95rem;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.themes button{font-family:inherit;font-size:.95rem;padding:7px 14px;border-radius:999px;border:1px solid var(--ctl);background:var(--surface);color:var(--text);cursor:pointer}
 .themes button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
 .win{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:200px 1fr;min-height:340px}
 .bar{grid-column:1/-1;display:flex;gap:7px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.85rem;color:var(--muted)}
@@ -81,7 +82,9 @@ h2{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.02em;margin:0 0 26px;line
 .dl .box{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:24px}
 .dl h3{margin:0 0 6px}
 .dl p{color:var(--muted);margin:0 0 18px}
-code{background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:.88em}
+code{background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.dl code.cmd{display:block;white-space:pre-wrap;margin:0 0 18px;padding:9px 11px;font-size:.84em}
+.os{font-size:1.3rem;margin:34px 0 14px}.os:first-of-type{margin-top:0}
 footer{margin-top:80px;padding:26px 0 34px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 @media (max-width:720px){
   .win{grid-template-columns:1fr}.side{display:none}
@@ -94,7 +97,7 @@ footer{margin-top:80px;padding:26px 0 34px;border-top:1px solid var(--line);colo
 
 /* Expanded product presentation */
 .brand{gap:13px;font-size:1.55rem;letter-spacing:-.03em}
-.brand svg{width:42px;height:42px;filter:drop-shadow(0 5px 12px color-mix(in srgb,var(--accent) 25%,transparent))}
+.brand svg{width:42px;height:42px;filter:drop-shadow(0 5px 12px rgba(0,0,0,.25));filter:drop-shadow(0 5px 12px color-mix(in srgb,var(--accent) 25%,transparent))}
 .hero-brand{display:flex;align-items:center;gap:15px;margin:0 0 18px}
 .hero-brand svg{width:58px;height:58px;flex:none}
 .hero-brand span{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-.055em;line-height:1}
@@ -142,7 +145,7 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
 .account-option.active:before{background:#48c48a;box-shadow:inset 0 0 0 2px #17201c}
 .feature-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .feature-card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--surface)}
-.feature-icon{width:34px;height:34px;border-radius:9px;background:color-mix(in srgb,var(--accent) 18%,var(--surface));display:grid;place-items:center;color:var(--accent);font-weight:800;margin-bottom:14px}
+.feature-icon{width:34px;height:34px;border-radius:9px;background:var(--bg);background:color-mix(in srgb,var(--accent) 18%,var(--surface));display:grid;place-items:center;color:var(--accent);font-weight:800;margin-bottom:14px}
 .feature-card h3{margin:0 0 6px}
 .feature-card p{margin:0;color:var(--muted)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:step}
@@ -165,10 +168,10 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
     <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span>Crafty Launcher</span></div><h1>Your Minecraft worlds, neatly in one place.</h1>
     <p class="lede">A lightweight, portable Minecraft launcher built in Rust. Create instances, install loaders and browse Modrinth projects without wrestling with your setup.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Download for Windows</a>
+      <a class="btn primary" id="dl-main" href="#download">Download Crafty</a>
       <a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher">View on GitHub</a>
     </div>
-    <p class="note">Windows x64 · installer or portable</p>
+    <p class="note">Windows x64 · Linux x86_64 (AppImage, .deb, .rpm, Flatpak)</p>
     </div>
 
     <div class="stage">
@@ -231,7 +234,7 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
   <section id="getting-started">
     <h2>From download to launch</h2>
     <div class="steps">
-      <article class="step"><h3>Install or unpack</h3><p>Choose the Windows installer for a standard setup or the portable build for a folder-based setup.</p></article>
+      <article class="step"><h3>Install or unpack</h3><p>On Windows, pick the installer or the portable build. On Linux, grab the AppImage, a .deb or .rpm, or the Flatpak.</p></article>
       <article class="step"><h3>Create an instance</h3><p>Pick a Minecraft version and loader, or select a Modrinth modpack to get started.</p></article>
       <article class="step"><h3>Configure and play</h3><p>Adjust memory, Java and appearance in Settings, then launch your instance.</p></article>
     </div>
@@ -263,10 +266,21 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
 
   <section id="download">
     <h2>Pick your flavor</h2>
+    <h3 class="os" id="dl-windows">Windows</h3>
     <div class="dl">
       <div class="box"><h3>Installer</h3><p>Per-user install with a Start Menu entry and an optional desktop shortcut. Uninstalling keeps your <code>crafty_data/</code> unless you choose to delete it.</p><a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get crafty-installer.exe</a></div>
       <div class="box"><h3>Portable</h3><p>A single executable with no installation. Run it from a USB stick or any folder you like.</p><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get crafty-windows-portable.exe</a></div>
     </div>
+    <h3 class="os" id="dl-linux">Linux</h3>
+    <div class="dl">
+      <div class="box"><h3>AppImage</h3><p>Portable build for any distribution. Make it executable and run it; <code>crafty_data/</code> is created next to the file.</p><code class="cmd">chmod +x Crafty-Launcher-*.AppImage
+./Crafty-Launcher-*.AppImage</code><a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .AppImage</a></div>
+      <div class="box"><h3>Flatpak</h3><p>Sandboxed install that works on any distribution with Flatpak. Your data lives in <code>~/.var/app/io.github.whyfle.Crafty</code>.</p><code class="cmd">flatpak install --user ./Crafty-Launcher-*.flatpak
+flatpak run io.github.whyfle.Crafty</code><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .flatpak</a></div>
+      <div class="box"><h3>Debian / Ubuntu</h3><p>Native package for apt-based distributions. Your data lives in <code>~/.local/share/crafty</code>.</p><code class="cmd">sudo apt install ./crafty-launcher_*_amd64.deb</code><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .deb</a></div>
+      <div class="box"><h3>Fedora / RHEL</h3><p>Native package for dnf-based distributions. Your data lives in <code>~/.local/share/crafty</code>.</p><code class="cmd">sudo dnf install ./crafty-launcher-*.x86_64.rpm</code><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .rpm</a></div>
+    </div>
+    <p class="note" style="margin-top:18px">Linux files are on the same release page; look for the one ending in <code>.AppImage</code>, <code>.flatpak</code>, <code>.deb</code> or <code>.rpm</code>. Set <code>CRAFTY_DATA_DIR</code> to keep your data somewhere else.</p>
   </section>
 
   <footer>
@@ -287,6 +301,12 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
   if(saved){setTheme(saved,false)}
   else{setTheme(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'crafty',false)}
   btns.forEach(function(b){b.addEventListener('click',function(){setTheme(b.dataset.t,true)})});
+  (function(){var b=document.getElementById('dl-main');if(!b)return;
+    var ua=(navigator.userAgent||'')+' '+(navigator.platform||'');
+    if(/Android|iPhone|iPad/i.test(ua))return;
+    if(/Linux|X11/i.test(ua))b.textContent='Download for Linux';
+    else if(/Win/i.test(ua))b.textContent='Download for Windows';
+  })();
   var A='var(--accent)',M='var(--muted)',X='var(--text)',L='var(--line)',S='var(--surface)',O='var(--on-accent)',B='var(--bg)';
   var CUBE='<path d="M12 2l9 5-9 5-9-5z" style="fill:'+A+'"/><path d="M3 7l9 5v10l-9-5z" style="fill:'+A+';opacity:.55"/><path d="M21 7l-9 5v10l9-5z" style="fill:'+A+';opacity:.8"/>';
   function R(x,y,w,h,f,s,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r||0)+'" style="fill:'+f+(s?';stroke:'+s:'')+'"/>'}
@@ -335,7 +355,7 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
     +'<path d="M233 99v18M19 168h1121" style="stroke:'+L+'"/>'+pill(243,99,52,'Popular')+T(307,113,'Recently Updated',X,13)+T(422,113,'Newest',X,13)
     +R(19,127,308,17,S,'',2)+T(23,140,'Search Modrinth (leave empty for feed)...',M,12)+btn(335,127,98,'Search / Refresh',17);
     h+=packs?T(19,159,'Installing a modpack will automatically create a new instance.',X,12.5)
-      :R(443,129,13,13,'none',M,2)+T(462,140,'Match selected instance',X,13)+T(19,159,'Create or select an instance in the Play tab first to install mods.','#e0a030',12.5);
+      :R(443,129,13,13,'none',M,2)+T(462,140,'Match selected instance',X,13)+T(19,159,'Create or select an instance in the Play tab first to install mods.','var(--warn)',12.5);
     rows.forEach(function(r,i){
       var y=173+i*75;
       h+=R(19,y,1121,69,S,L,4)+'<text x="25" y="'+(y+22)+'"><tspan style="fill:'+A+';font-size:16px">'+r[0]+'</tspan><tspan dx="10" style="fill:'+M+';font-size:13px">by '+r[1]+'  • '+r[2]+' downloads</tspan></text>'
