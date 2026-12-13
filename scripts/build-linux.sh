@@ -34,6 +34,10 @@ OUT="$DIST/linux"
 STAGE="$DIST/linux-stage"
 
 echo "==> Building Crafty Launcher $VERSION for Linux ($ARCH)"
+# Refresh the lockfile dependency graph after manifest feature changes.
+# Existing locked package versions are retained; only no-longer-needed optional
+# dependencies (such as the host-linked XZ backend) are pruned.
+cargo metadata --format-version 1 >/dev/null
 if [[ "${USE_ZIGBUILD:-0}" == "1" ]]; then
     case "$ARCH" in
         x86_64 | amd64) RUST_TRIPLE="x86_64-unknown-linux-gnu" ;;
