@@ -7,7 +7,7 @@ use crate::auth::{
     poll_device_code_and_login, refresh_microsoft_account, start_device_code, DeviceCodeResponse,
     MicrosoftAccount,
 };
-use crate::engines::{detect as detect_engine, install_oneclient, launch as launch_engine, GameEngine};
+use crate::engines::{detect as detect_engine, launch as launch_engine, GameEngine};
 use crate::config::{
     data_dir, instance_dir, list_installed_mods, load_config, remove_mod, save_config,
     theme_css_path, toggle_mod, unique_instance_id, Instance, LauncherConfig, ModLoader,
@@ -41,7 +41,6 @@ enum WorkerEvent {
         hits: Vec<SearchHit>,
     },
     InstanceCreated(Instance),
-    OneClientDownloaded { path: String, executable: bool },
     ModInstalled(Vec<String>),
     LaunchFinished(String),
     DeviceCodeReady(DeviceCodeResponse),
@@ -79,7 +78,6 @@ enum WorkerCmd {
         custom_name: Option<String>,
         existing_instances: Vec<Instance>,
     },
-    InstallOneClient,
     StartMicrosoftLogin {
         client_id: String,
     },
@@ -308,27 +306,6 @@ impl LauncherApp {
                             send(WorkerEvent::Idle);
                         });
                     }
-                    WorkerCmd::InstallOneClient => {
-                        handle.spawn(async move {
-                            send(WorkerEvent::Progress(0.05, "Downloading the official OneClient release...".to_string()));
-                            match install_oneclient(&client).await {
-                                Ok(path) => {
-                                    #[cfg(windows)]
-                                    {
-                                        if let Err(err) = open::that(&path) {
-                                            send(WorkerEvent::Error(format!("OneClient setup downloaded, but could not be opened: {err}")));
-                                        }
-                                    }
-                                    #[cfg(target_os = "linux")]
-                                    send(WorkerEvent::OneClientDownloaded { path: path.to_string_lossy().to_string(), executable: true });
-                                    #[cfg(windows)]
-                                    send(WorkerEvent::OneClientDownloaded { path: path.to_string_lossy().to_string(), executable: false });
-                                }
-                                Err(err) => send(WorkerEvent::Error(format!("OneClient installation failed: {err:#}"))),
-                            }
-                            send(WorkerEvent::Idle);
-                        });
-                    }
                     WorkerCmd::StartMicrosoftLogin { client_id } => {
                         handle.spawn(async move {
                             match start_device_code(&client, &client_id).await {
@@ -467,17 +444,6 @@ impl LauncherApp {
                         self.search_results = hits;
                         self.status_text =
                             format!("Showing {} Modrinth results", self.search_results.len());
-                    }
-                }
-                WorkerEvent::OneClientDownloaded { path, executable } => {
-                    if executable {
-                        self.config.engines.set_path(GameEngine::OneClient, path.clone());
-                        let _ = save_config(&self.config);
-                        self.status_text = "OneClient AppImage installed.".to_string();
-                        self.push_log(format!("OneClient installed at {path}"));
-                    } else {
-                        self.status_text = "OneClient setup downloaded and opened. Finish its installer, then use Detect.".to_string();
-                        self.push_log(format!("OneClient setup saved to {path}"));
                     }
                 }
                 WorkerEvent::InstanceCreated(inst) => {
@@ -1295,14 +1261,13 @@ impl LauncherApp {
 
     fn render_clients_tab(&mut self, ui: &mut egui::Ui, accent: Color32) {
         ui.heading("Clients");
-        ui.label("Install and launch standalone Minecraft clients, or add client modpacks as separate Crafty instances.");
+        ui.label("Install and launch standalone Minecraft clients, or install curated client modpacks directly as Crafty instances.");
         ui.add_space(8.0);
 
         let engines = [
             (GameEngine::ClassiCube, "Classic Minecraft", "Classic-compatible client with its own worlds and account handling."),
             (GameEngine::Horizon, "Java Edition — Rust", "Horizon runs from your own Java Edition game files and uses its official launcher for setup and updates."),
             (GameEngine::Cinnabar, "Bedrock Edition — Rust", "Cinnabar is an independent Bedrock-compatible client. It keeps its own Microsoft sign-in and data."),
-            (GameEngine::OneClient, "Optimized Java Edition client", "OneClient is Polyfrost’s native launcher with bundled performance and quality-of-life mods. Crafty downloads the official release for your platform."),
         ];
 
         for (engine, subtitle, description) in engines {
@@ -1353,7 +1318,6 @@ impl LauncherApp {
                                 GameEngine::ClassiCube => "https://www.classicube.net/download/",
                                 GameEngine::Horizon => "https://playhorizon.dev/",
                                 GameEngine::Cinnabar => "https://github.com/cinnabar-mc/cinnabar/releases",
-                                GameEngine::OneClient => "https://polyfrost.org/projects/oneclient",
                             };
                             if let Err(err) = open::that(url) {
                                 self.push_log(format!("Could not open {} download page: {err}", engine.label()));
@@ -1380,15 +1344,38 @@ impl LauncherApp {
             ui.add_space(6.0);
         }
 
-        ui.separator();
-        ui.label(RichText::new("Client modpacks").strong());
-        ui.label("OneClient is also available as a Modrinth modpack for other launchers. Install modpack creates a normal Crafty instance and downloads the latest compatible OneClient pack. The native OneClient app and the modpack are separate options.");
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("OneClient").strong().size(16.0).color(accent));
+                    ui.label(RichText::new("Polyfrost · Fabric modpack").weak());
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.add_enabled(!self.busy, egui::Button::new("Install modpack")).clicked() {
+                        self.busy = true;
+                        self.progress = 0.05;
+                        self.status_text = "Installing OneClient modpack from Modrinth...".to_string();
+                        let _ = self.cmd_tx.send(WorkerCmd::InstallModpack {
+                            project_id: "oneclient-modpack".to_string(),
+                            custom_name: Some("OneClient".to_string()),
+                            existing_instances: self.config.instances.clone(),
+                        });
+                    }
+                    if ui.button("View on Modrinth").clicked() {
+                        if let Err(err) = open::that("https://modrinth.com/modpack/oneclient-modpack") {
+                            self.push_log(format!("Could not open OneClient Modrinth page: {err}"));
+                        }
+                    }
+                });
+            });
+            ui.label("Installs the OneClient modpack directly into Crafty as a normal Minecraft instance. This does not install or open the separate OneClient launcher.");
+        });
+        ui.add_space(6.0);
         ui.hyperlink_to("ClassiCube official downloads", "https://www.classicube.net/download/");
         ui.hyperlink_to("Horizon official downloads", "https://playhorizon.dev/");
         ui.hyperlink_to("Cinnabar official releases", "https://github.com/cinnabar-mc/cinnabar/releases");
-        ui.hyperlink_to("OneClient official downloads", "https://polyfrost.org/projects/oneclient");
-        ui.hyperlink_to("OneClient Modrinth modpack", "https://modrinth.com/modpack/oneclient-modpack");
-        ui.small("Crafty’s automatic updater only updates Crafty Launcher. Other clients and modpacks follow their own update processes.");
+        ui.small("Crafty’s automatic updater only updates Crafty Launcher itself.");
     }
 
     fn render_modrinth_tab(&mut self, ui: &mut egui::Ui, accent: Color32) {
