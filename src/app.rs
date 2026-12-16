@@ -7,6 +7,7 @@ use crate::auth::{
     poll_device_code_and_login, refresh_microsoft_account, start_device_code, DeviceCodeResponse,
     MicrosoftAccount,
 };
+use crate::engines::{detect as detect_engine, launch as launch_engine, GameEngine};
 use crate::config::{
     data_dir, instance_dir, list_installed_mods, load_config, remove_mod, save_config,
     theme_css_path, toggle_mod, unique_instance_id, Instance, LauncherConfig, ModLoader,
@@ -24,6 +25,7 @@ use crate::themes::{load_css_file, ThemeKind, SAMPLE_THEME_CSS};
 enum Tab {
     Play,
     Modrinth,
+    Games,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -592,6 +594,7 @@ impl eframe::App for LauncherApp {
                 ui.separator();
                 ui.selectable_value(&mut self.tab, Tab::Play, "Play");
                 ui.selectable_value(&mut self.tab, Tab::Modrinth, "Modrinth");
+                ui.selectable_value(&mut self.tab, Tab::Games, "Games");
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button("Settings").clicked() {
@@ -664,6 +667,7 @@ impl eframe::App for LauncherApp {
         egui::CentralPanel::default().show(ctx, |ui| match self.tab {
             Tab::Play => self.render_play_tab(ui, accent),
             Tab::Modrinth => self.render_modrinth_tab(ui, accent),
+            Tab::Games => self.render_games_tab(ui, accent),
         });
 
         // Floating Settings Window
@@ -1253,6 +1257,81 @@ impl LauncherApp {
                 }
             }
         });
+    }
+
+    fn render_games_tab(&mut self, ui: &mut egui::Ui, accent: Color32) {
+        ui.heading("Game Library");
+        ui.label("Install and launch standalone Minecraft-compatible clients. Game clients are managed separately from Crafty's own updater.");
+        ui.add_space(8.0);
+
+        let engines = [
+            (GameEngine::ClassiCube, "Classic Minecraft", "Classic-compatible client with its own worlds and account handling."),
+            (GameEngine::Horizon, "Java Edition — Rust", "Horizon runs from your own Java Edition game files and uses its official launcher for setup and updates."),
+            (GameEngine::Cinnabar, "Bedrock Edition — Rust", "Cinnabar is an independent Bedrock-compatible client. It keeps its own Microsoft sign-in and data."),
+        ];
+
+        for (engine, subtitle, description) in engines {
+            egui::Frame::group(ui.style()).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                let current = self.config.engines.path(engine).to_string();
+                ui.horizontal(|ui| {
+                    ui.vertical(|ui| {
+                        ui.label(RichText::new(engine.label()).strong().size(16.0).color(accent));
+                        ui.label(RichText::new(subtitle).weak());
+                    });
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button("Launch").clicked() {
+                            match launch_engine(engine, &current) {
+                                Ok(_) => self.push_log(format!("Started {}.", engine.label())),
+                                Err(err) => self.push_log(format!("{} launch failed: {err:#}", engine.label())),
+                            }
+                        }
+                        if ui.button("Detect").clicked() {
+                            if let Some(found) = detect_engine(engine) {
+                                self.config.engines.set_path(engine, found.to_string_lossy().to_string());
+                                let _ = save_config(&self.config);
+                                self.push_log(format!("Found {} at {}", engine.label(), found.display()));
+                            } else {
+                                self.push_log(format!("{} was not found in common install locations.", engine.label()));
+                            }
+                        }
+                        if ui.button("Get client").clicked() {
+                            let url = match engine {
+                                GameEngine::ClassiCube => "https://www.classicube.net/download/",
+                                GameEngine::Horizon => "https://playhorizon.dev/",
+                                GameEngine::Cinnabar => "https://github.com/cinnabar-mc/cinnabar/releases",
+                            };
+                            if let Err(err) = open::that(url) {
+                                self.push_log(format!("Could not open {} download page: {err}", engine.label()));
+                            }
+                        }
+                    });
+                });
+                ui.label(description);
+                if !current.trim().is_empty() && std::path::Path::new(current.trim()).is_file() {
+                    ui.colored_label(Color32::from_rgb(90, 190, 120), "Installed — executable found");
+                } else {
+                    ui.colored_label(Color32::from_rgb(210, 170, 80), "Not installed or executable path not set");
+                }
+                let mut path = current;
+                ui.horizontal(|ui| {
+                    ui.label("Executable");
+                    let response = ui.add(egui::TextEdit::singleline(&mut path).desired_width(f32::INFINITY).hint_text("Path to the installed client executable"));
+                    if response.changed() {
+                        self.config.engines.set_path(engine, path.clone());
+                        let _ = save_config(&self.config);
+                    }
+                });
+            });
+            ui.add_space(6.0);
+        }
+
+        ui.separator();
+        ui.label(RichText::new("Install clients").strong());
+        ui.label("Install each client from its official source, then use Detect or set its executable path above. Crafty's automatic updater is reserved for Crafty Launcher itself; these clients are not automatically updated by Crafty.");
+        ui.hyperlink_to("ClassiCube official downloads", "https://www.classicube.net/download/");
+        ui.hyperlink_to("Horizon official downloads", "https://playhorizon.dev/");
+        ui.hyperlink_to("Cinnabar official releases", "https://github.com/cinnabar-mc/cinnabar/releases");
     }
 
     fn render_modrinth_tab(&mut self, ui: &mut egui::Ui, accent: Color32) {
