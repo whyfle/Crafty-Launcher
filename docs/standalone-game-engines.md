@@ -22,9 +22,9 @@ The clients are intentionally separate from Java instances. Crafty must not try 
 
 ## Next integration stages
 
-1. Add platform-aware official release discovery and managed install/update flows for ClassiCube and Cinnabar, validating published checksums before installation.
-2. Integrate Horizon through its official launcher/installer and supported command interface. Horizon's own launcher verifies signed releases; Crafty should preserve that trust chain rather than downloading unsigned game builds itself.
-3. Add per-client profiles, install status, update status, logs, and launch options.
+1. Add platform-aware official release discovery and managed installation for ClassiCube and Cinnabar, validating published checksums before installation. These are explicit install actions, not automatic game-client updates.
+2. Integrate Horizon through its official launcher/installer and supported command interface. Horizon's own launcher handles its own update process; Crafty should preserve that trust chain rather than downloading unsigned game builds itself.
+3. Add per-client profiles, install status, logs, and launch options. Do not add game-client auto-update controls: Crafty's automatic updater is for Crafty Launcher itself only.
 4. Add integration tests for executable discovery, config migration, and process launching.
 
 ## Upstream requirements and licensing
