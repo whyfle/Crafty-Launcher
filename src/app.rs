@@ -7,7 +7,7 @@ use crate::auth::{
     poll_device_code_and_login, refresh_microsoft_account, start_device_code, DeviceCodeResponse,
     MicrosoftAccount,
 };
-use crate::engines::{detect as detect_engine, launch as launch_engine, GameEngine};
+use crate::engines::{detect as detect_engine, install as install_engine, launch as launch_engine, GameEngine};
 use crate::config::{
     data_dir, instance_dir, list_installed_mods, load_config, remove_mod, save_config,
     theme_css_path, toggle_mod, unique_instance_id, Instance, LauncherConfig, ModLoader,
@@ -43,6 +43,7 @@ enum WorkerEvent {
     InstanceCreated(Instance),
     ModInstalled(Vec<String>),
     LaunchFinished(String),
+    EngineInstalled(GameEngine, String),
     DeviceCodeReady(DeviceCodeResponse),
     MicrosoftSignedIn(MicrosoftAccount),
     Progress(f32, String),
@@ -77,6 +78,9 @@ enum WorkerCmd {
         project_id: String,
         custom_name: Option<String>,
         existing_instances: Vec<Instance>,
+    },
+    InstallEngine {
+        engine: GameEngine,
     },
     StartMicrosoftLogin {
         client_id: String,
@@ -306,6 +310,29 @@ impl LauncherApp {
                             send(WorkerEvent::Idle);
                         });
                     }
+                    WorkerCmd::InstallEngine { engine } => {
+                        handle.spawn(async move {
+                            let send_log = send.clone();
+                            match install_engine(
+                                &client,
+                                engine,
+                                &data_dir().join("engines"),
+                                move |msg| send_log(WorkerEvent::Log(msg)),
+                            )
+                            .await
+                            {
+                                Ok(path) => send(WorkerEvent::EngineInstalled(
+                                    engine,
+                                    path.to_string_lossy().to_string(),
+                                )),
+                                Err(e) => send(WorkerEvent::Error(format!(
+                                    "{} installation failed: {e:#}",
+                                    engine.label()
+                                ))),
+                            }
+                            send(WorkerEvent::Idle);
+                        });
+                    }
                     WorkerCmd::StartMicrosoftLogin { client_id } => {
                         handle.spawn(async move {
                             match start_device_code(&client, &client_id).await {
@@ -454,6 +481,12 @@ impl LauncherApp {
                     self.refresh_mods();
                     self.show_new_instance = false;
                     self.tab = Tab::Play;
+                }
+                WorkerEvent::EngineInstalled(engine, path) => {
+                    self.config.engines.set_path(engine, path.clone());
+                    let _ = save_config(&self.config);
+                    self.status_text = format!("{} installed successfully.", engine.label());
+                    self.push_log(format!("Installed {} at {}", engine.label(), path));
                 }
                 WorkerEvent::ModInstalled(files) => {
                     self.status_text = format!("Installed: {}", files.join(", "));
@@ -1287,6 +1320,12 @@ impl LauncherApp {
                                 Err(err) => self.push_log(format!("{} launch failed: {err:#}", engine.label())),
                             }
                         }
+                        if ui.add_enabled(!self.busy, egui::Button::new("Install")).clicked() {
+                            self.busy = true;
+                            self.progress = 0.05;
+                            self.status_text = format!("Installing {}...", engine.label());
+                            let _ = self.cmd_tx.send(WorkerCmd::InstallEngine { engine });
+                        }
                         if ui.button("Detect").clicked() {
                             if let Some(found) = detect_engine(engine) {
                                 self.config.engines.set_path(engine, found.to_string_lossy().to_string());
@@ -1358,7 +1397,7 @@ impl LauncherApp {
         ui.hyperlink_to("ClassiCube official downloads", "https://www.classicube.net/download/");
         ui.hyperlink_to("Horizon official downloads", "https://playhorizon.dev/");
         ui.hyperlink_to("Cinnabar official releases", "https://github.com/cinnabar-mc/cinnabar/releases");
-        ui.small("Crafty’s automatic updater only updates Crafty Launcher itself.");
+        ui.small("Automatic client installation currently supports Linux x86_64. Crafty’s updater only updates Crafty Launcher itself.");
     }
 
     fn render_modrinth_tab(&mut self, ui: &mut egui::Ui, accent: Color32) {
