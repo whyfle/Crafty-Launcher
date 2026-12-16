@@ -1273,13 +1273,19 @@ impl LauncherApp {
         for (engine, subtitle, description) in engines {
             egui::Frame::group(ui.style()).show(ui, |ui| {
                 ui.set_width(ui.available_width());
+                let current = self.config.engines.path(engine).to_string();
                 ui.horizontal(|ui| {
                     ui.vertical(|ui| {
                         ui.label(RichText::new(engine.label()).strong().size(16.0).color(accent));
                         ui.label(RichText::new(subtitle).weak());
                     });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let current = self.config.engines.path(engine).to_string();
+                        if ui.button("Launch").clicked() {
+                            match launch_engine(engine, &current) {
+                                Ok(_) => self.push_log(format!("Started {}.", engine.label())),
+                                Err(err) => self.push_log(format!("{} launch failed: {err:#}", engine.label())),
+                            }
+                        }
                         if ui.button("Detect").clicked() {
                             if let Some(found) = detect_engine(engine) {
                                 self.config.engines.set_path(engine, found.to_string_lossy().to_string());
@@ -1289,16 +1295,25 @@ impl LauncherApp {
                                 self.push_log(format!("{} was not found in common install locations.", engine.label()));
                             }
                         }
-                        if ui.button("Launch").clicked() {
-                            match launch_engine(engine, &current) {
-                                Ok(_) => self.push_log(format!("Started {}.", engine.label())),
-                                Err(err) => self.push_log(format!("{} launch failed: {err:#}", engine.label())),
+                        if ui.button("Get client").clicked() {
+                            let url = match engine {
+                                GameEngine::ClassiCube => "https://www.classicube.net/download/",
+                                GameEngine::Horizon => "https://playhorizon.dev/",
+                                GameEngine::Cinnabar => "https://github.com/cinnabar-mc/cinnabar/releases",
+                            };
+                            if let Err(err) = open::that(url) {
+                                self.push_log(format!("Could not open {} download page: {err}", engine.label()));
                             }
                         }
                     });
                 });
                 ui.label(description);
-                let mut path = self.config.engines.path(engine).to_string();
+                if !current.trim().is_empty() && std::path::Path::new(current.trim()).is_file() {
+                    ui.colored_label(Color32::from_rgb(90, 190, 120), "Installed — executable found");
+                } else {
+                    ui.colored_label(Color32::from_rgb(210, 170, 80), "Not installed or executable path not set");
+                }
+                let mut path = current;
                 ui.horizontal(|ui| {
                     ui.label("Executable");
                     let response = ui.add(egui::TextEdit::singleline(&mut path).desired_width(f32::INFINITY).hint_text("Path to the installed client executable"));
