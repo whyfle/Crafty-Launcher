@@ -53,19 +53,6 @@ pub fn detect(engine: GameEngine) -> Option<PathBuf> {
         roots.push(home.join("Applications"));
         roots.push(home.join("Games"));
     }
-    roots.push(data_dir().join("clients/oneclient"));
-
-    #[cfg(windows)]
-    {
-        if let Some(local) = std::env::var_os("LOCALAPPDATA").map(PathBuf::from) {
-            roots.push(local.join("Programs/OneClient"));
-            roots.push(local.join("OneClient"));
-        }
-        if let Some(program_files) = std::env::var_os("PROGRAMFILES").map(PathBuf::from) {
-            roots.push(program_files.join("OneClient"));
-        }
-    }
-
     if let Ok(exe) = std::env::current_exe() {
         if let Some(parent) = exe.parent() {
             roots.push(parent.join("engines"));
