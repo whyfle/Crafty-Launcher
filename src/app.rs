@@ -1261,7 +1261,7 @@ impl LauncherApp {
 
     fn render_games_tab(&mut self, ui: &mut egui::Ui, accent: Color32) {
         ui.heading("Game Library");
-        ui.label("Manage launch paths for standalone Minecraft-compatible clients.");
+        ui.label("Install and launch standalone Minecraft-compatible clients. Game clients are managed separately from Crafty's own updater.");
         ui.add_space(8.0);
 
         let engines = [
@@ -1312,8 +1312,8 @@ impl LauncherApp {
         }
 
         ui.separator();
-        ui.label(RichText::new("Installation and updates").strong());
-        ui.label("For this first integration pass, install each client from its official source, then use Detect or set its executable path above. Managed downloads and update checks are the next step.");
+        ui.label(RichText::new("Install clients").strong());
+        ui.label("Install each client from its official source, then use Detect or set its executable path above. Crafty's automatic updater is reserved for Crafty Launcher itself; these clients are not automatically updated by Crafty.");
         ui.hyperlink_to("ClassiCube official downloads", "https://www.classicube.net/download/");
         ui.hyperlink_to("Horizon official downloads", "https://playhorizon.dev/");
         ui.hyperlink_to("Cinnabar official releases", "https://github.com/cinnabar-mc/cinnabar/releases");
