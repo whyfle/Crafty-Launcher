@@ -8,14 +8,14 @@
 
 ## Crafty v2
 
-Crafty v2 introduces the Clients section for ClassiCube, Horizon, Cinnabar, and OneClient alongside the existing Java Edition launcher. OneClient can be installed as its native desktop app or imported as a Modrinth modpack into a normal Crafty instance. External clients retain their own installation, account, and update process. Crafty's automatic updater is exclusively for Crafty Launcher itself.
+Crafty v2 introduces the Clients section for ClassiCube, Horizon, and Cinnabar alongside the existing Java Edition launcher. It also installs the OneClient Modrinth modpack directly as a Crafty instance, without installing OneClient's separate launcher. External clients and modpacks retain their own update process. Crafty's automatic updater is exclusively for Crafty Launcher itself.
 
 ## Features
 
 - **Portable & Self-Contained**: On Windows, stores all data (`crafty_data/`) next to `crafty.exe`; the Linux AppImage keeps `crafty_data/` next to the `.AppImage` — move it between PCs with zero setup.
 - **Auto-Install Java**: Automatically downloads and extracts the required Eclipse Temurin JRE (`8`, `16`, `17`, or `21`) on first launch. Linux `.tar.gz` JREs are extracted natively; no system Java required.
 - **Multi-Instance**: Create, manage, and launch multiple instances simultaneously.
-- **Clients**: Detect and launch ClassiCube, Horizon, Cinnabar, and OneClient from a dedicated Clients tab. OneClient can be downloaded from its official release automatically, or installed as a Modrinth modpack into a separate Crafty instance. External clients retain their own data and authentication. Crafty's automatic updater updates Crafty Launcher only; it does not update these clients.
+- **Clients**: Detect and launch ClassiCube, Horizon, and Cinnabar from a dedicated Clients tab. Install the OneClient Modrinth modpack directly as a Crafty instance; the separate OneClient launcher is not installed. External clients and modpacks retain their own data and update process. Crafty's automatic updater updates Crafty Launcher only.
 - **Loaders & Modpacks**:
   - **Vanilla**, **Fabric**, **Quilt**, **Forge**, **NeoForge**, and **Evil Forge**
   - Unified **+ New Instance** creator with **Modrinth Modpack** (`.mrpack`) installation
