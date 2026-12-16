@@ -1,12 +1,12 @@
-name: Linux release packages
+name: Crafty v2 release
 
 on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing release tag to attach the packages to
+        description: Git tag to create/update for this release
         required: true
-        default: v1
+        default: v2
   push:
     tags:
       - "v*"
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   linux:
-    name: Build AppImage, deb and rpm
+    name: Build Linux packages
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -35,11 +35,11 @@ jobs:
       - name: Install cargo-zigbuild
         run: cargo install cargo-zigbuild --version 0.24.1 --locked
 
-      - name: Install packaging tools
+      - name: Install Linux packaging and Flatpak tools
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            rpm \
+            rpm flatpak flatpak-builder \
             libgl1-mesa-dev \
             libegl1-mesa-dev \
             libxkbcommon-dev \
@@ -52,23 +52,81 @@ jobs:
             libfontconfig1-dev \
             libfreetype6-dev
 
-      - name: Build Linux packages
+      - name: Build AppImage, deb and rpm
         env:
           USE_ZIGBUILD: "1"
           GLIBC_VERSION: "2.17"
         run: ./scripts/build-linux.sh
 
-      - name: Upload artifacts
+      - name: Build Flatpak bundle
+        run: ./scripts/build-flatpak.sh
+
+      - name: Upload Linux release files
         uses: actions/upload-artifact@v4
         with:
-          name: crafty-linux-packages
+          name: crafty-linux-v2
           path: dist/linux/*
           if-no-files-found: error
 
-      - name: Publish to GitHub release
-        if: github.event_name == 'push' || inputs.release_tag != ''
+  windows:
+    name: Build Windows installer and portable executable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+          $env:PATH += ";$env:ProgramFiles(x86)\\NSIS"
+
+      - name: Build Windows release files
+        shell: pwsh
+        run: ./scripts/build-release.ps1
+
+      - name: Upload Windows release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: crafty-windows-v2
+          path: |
+            dist/crafty-installer.exe
+            dist/crafty-windows-portable.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  publish:
+    name: Publish Crafty v2 GitHub release
+    needs:
+      - linux
+      - windows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Linux files
+        uses: actions/download-artifact@v4
+        with:
+          name: crafty-linux-v2
+          path: dist/release/linux
+
+      - name: Download Windows files
+        uses: actions/download-artifact@v4
+        with:
+          name: crafty-windows-v2
+          path: dist/release/windows
+
+      - name: Publish release and attach all files
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
-          files: dist/linux/*
+          target_commitish: main
+          name: Crafty Launcher ${{ inputs.release_tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/release/linux/*
+            dist/release/windows/*
           fail_on_unmatched_files: true
