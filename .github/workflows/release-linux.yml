@@ -1,4 +1,4 @@
-name: Crafty v2 release
+name: Crafty Stable 2.1 release
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ on:
       release_tag:
         description: Git tag to create/update for this release
         required: true
-        default: v2
+        default: v2.1
   push:
     tags:
       - "v*"
@@ -64,7 +64,7 @@ jobs:
       - name: Upload Linux release files
         uses: actions/upload-artifact@v4
         with:
-          name: crafty-linux-v2
+          name: crafty-linux-v2.1
           path: |
             dist/linux/*.AppImage
             dist/linux/*.deb
@@ -95,7 +95,7 @@ jobs:
       - name: Upload Windows release files
         uses: actions/upload-artifact@v4
         with:
-          name: crafty-windows-v2
+          name: crafty-windows-v2.1
           path: |
             dist/crafty-installer.exe
             dist/crafty-windows-portable.exe
@@ -103,7 +103,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    name: Publish Crafty v2 GitHub release
+    name: Publish Crafty Stable 2.1 GitHub release
     if: github.event_name != 'pull_request'
     needs:
       - linux
@@ -113,13 +113,13 @@ jobs:
       - name: Download Linux files
         uses: actions/download-artifact@v4
         with:
-          name: crafty-linux-v2
+          name: crafty-linux-v2.1
           path: dist/release/linux
 
       - name: Download Windows files
         uses: actions/download-artifact@v4
         with:
-          name: crafty-windows-v2
+          name: crafty-windows-v2.1
           path: dist/release/windows
 
       - name: Publish release and attach all files
@@ -127,7 +127,7 @@ jobs:
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           target_commitish: main
-          name: Crafty Launcher ${{ inputs.release_tag || github.ref_name }}
+          name: Crafty Stable 2.1
           generate_release_notes: true
           files: |
             dist/release/linux/*

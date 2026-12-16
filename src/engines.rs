@@ -91,3 +91,4 @@ pub fn launch(engine: GameEngine, executable: &str) -> Result<Child> {
     }
     command.spawn().with_context(|| format!("Failed to start {}", engine.label()))
 }
+

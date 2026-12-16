@@ -25,7 +25,7 @@ use crate::themes::{load_css_file, ThemeKind, SAMPLE_THEME_CSS};
 enum Tab {
     Play,
     Modrinth,
-    Games,
+    Clients,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -594,7 +594,7 @@ impl eframe::App for LauncherApp {
                 ui.separator();
                 ui.selectable_value(&mut self.tab, Tab::Play, "Play");
                 ui.selectable_value(&mut self.tab, Tab::Modrinth, "Modrinth");
-                ui.selectable_value(&mut self.tab, Tab::Games, "Games");
+                ui.selectable_value(&mut self.tab, Tab::Clients, "Clients");
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui.button("Settings").clicked() {
@@ -667,7 +667,7 @@ impl eframe::App for LauncherApp {
         egui::CentralPanel::default().show(ctx, |ui| match self.tab {
             Tab::Play => self.render_play_tab(ui, accent),
             Tab::Modrinth => self.render_modrinth_tab(ui, accent),
-            Tab::Games => self.render_games_tab(ui, accent),
+            Tab::Clients => self.render_clients_tab(ui, accent),
         });
 
         // Floating Settings Window
@@ -1259,9 +1259,9 @@ impl LauncherApp {
         });
     }
 
-    fn render_games_tab(&mut self, ui: &mut egui::Ui, accent: Color32) {
-        ui.heading("Game Library");
-        ui.label("Install and launch standalone Minecraft-compatible clients. Game clients are managed separately from Crafty's own updater.");
+    fn render_clients_tab(&mut self, ui: &mut egui::Ui, accent: Color32) {
+        ui.heading("Clients");
+        ui.label("Install and launch standalone Minecraft clients, or install curated client modpacks directly as Crafty instances.");
         ui.add_space(8.0);
 
         let engines = [
@@ -1280,6 +1280,7 @@ impl LauncherApp {
                         ui.label(RichText::new(subtitle).weak());
                     });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+
                         if ui.button("Launch").clicked() {
                             match launch_engine(engine, &current) {
                                 Ok(_) => self.push_log(format!("Started {}.", engine.label())),
@@ -1326,12 +1327,38 @@ impl LauncherApp {
             ui.add_space(6.0);
         }
 
-        ui.separator();
-        ui.label(RichText::new("Install clients").strong());
-        ui.label("Install each client from its official source, then use Detect or set its executable path above. Crafty's automatic updater is reserved for Crafty Launcher itself; these clients are not automatically updated by Crafty.");
+        egui::Frame::group(ui.style()).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new("OneClient").strong().size(16.0).color(accent));
+                    ui.label(RichText::new("Polyfrost · Fabric modpack").weak());
+                });
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.add_enabled(!self.busy, egui::Button::new("Install modpack")).clicked() {
+                        self.busy = true;
+                        self.progress = 0.05;
+                        self.status_text = "Installing OneClient modpack from Modrinth...".to_string();
+                        let _ = self.cmd_tx.send(WorkerCmd::InstallModpack {
+                            project_id: "oneclient-modpack".to_string(),
+                            custom_name: Some("OneClient".to_string()),
+                            existing_instances: self.config.instances.clone(),
+                        });
+                    }
+                    if ui.button("View on Modrinth").clicked() {
+                        if let Err(err) = open::that("https://modrinth.com/modpack/oneclient-modpack") {
+                            self.push_log(format!("Could not open OneClient Modrinth page: {err}"));
+                        }
+                    }
+                });
+            });
+            ui.label("Installs the OneClient modpack directly into Crafty as a normal Minecraft instance. This does not install or open the separate OneClient launcher.");
+        });
+        ui.add_space(6.0);
         ui.hyperlink_to("ClassiCube official downloads", "https://www.classicube.net/download/");
         ui.hyperlink_to("Horizon official downloads", "https://playhorizon.dev/");
         ui.hyperlink_to("Cinnabar official releases", "https://github.com/cinnabar-mc/cinnabar/releases");
+        ui.small("Crafty’s automatic updater only updates Crafty Launcher itself.");
     }
 
     fn render_modrinth_tab(&mut self, ui: &mut egui::Ui, accent: Color32) {
