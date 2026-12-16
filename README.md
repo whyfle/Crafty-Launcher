@@ -11,6 +11,7 @@ A lightweight, portable, self-contained Minecraft launcher written in Rust — l
 - **Portable & Self-Contained**: On Windows, stores all data (`crafty_data/`) next to `crafty.exe`; the Linux AppImage keeps `crafty_data/` next to the `.AppImage` — move it between PCs with zero setup.
 - **Auto-Install Java**: Automatically downloads and extracts the required Eclipse Temurin JRE (`8`, `16`, `17`, or `21`) on first launch. Linux `.tar.gz` JREs are extracted natively; no system Java required.
 - **Multi-Instance**: Create, manage, and launch multiple instances simultaneously.
+- **Standalone Game Library**: Detect and launch installed ClassiCube, Horizon, and Cinnabar clients from a dedicated Games tab. Each client retains its own data and authentication.
 - **Loaders & Modpacks**:
   - **Vanilla**, **Fabric**, **Quilt**, **Forge**, **NeoForge**, and **Evil Forge**
   - Unified **+ New Instance** creator with **Modrinth Modpack** (`.mrpack`) installation
