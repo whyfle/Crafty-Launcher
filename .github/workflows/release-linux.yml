@@ -1,6 +1,9 @@
 name: Crafty v2 release
 
 on:
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       release_tag:
@@ -82,9 +85,7 @@ jobs:
 
       - name: Install NSIS
         shell: pwsh
-        run: |
-          choco install nsis --yes --no-progress
-          $env:PATH += ";$env:ProgramFiles(x86)\\NSIS"
+        run: choco install nsis --yes --no-progress
 
       - name: Build Windows release files
         shell: pwsh
@@ -102,6 +103,7 @@ jobs:
 
   publish:
     name: Publish Crafty v2 GitHub release
+    if: github.event_name != 'pull_request'
     needs:
       - linux
       - windows
