@@ -38,11 +38,11 @@ jobs:
       - name: Install cargo-zigbuild
         run: cargo install cargo-zigbuild --version 0.24.1 --locked
 
-      - name: Install Linux packaging and Flatpak tools
+      - name: Install Linux packaging tools
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            rpm flatpak flatpak-builder elfutils \
+            rpm elfutils \
             libgl1-mesa-dev \
             libegl1-mesa-dev \
             libxkbcommon-dev \
@@ -61,14 +61,15 @@ jobs:
           GLIBC_VERSION: "2.17"
         run: ./scripts/build-linux.sh
 
-      - name: Build Flatpak bundle
-        run: ./scripts/build-flatpak.sh
-
       - name: Upload Linux release files
         uses: actions/upload-artifact@v4
         with:
           name: crafty-linux-v2
-          path: dist/linux/*
+          path: |
+            dist/linux/*.AppImage
+            dist/linux/*.deb
+            dist/linux/*.rpm
+            dist/linux/SHA256SUMS-linux.txt
           if-no-files-found: error
 
   windows:
