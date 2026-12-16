@@ -2,9 +2,13 @@
   <img src="assets/logo.png" alt="Crafty Launcher logo" width="160">
 </p>
 
-# Crafty Launcher
+# Crafty Launcher v2
 
-A lightweight, portable, self-contained Minecraft launcher written in Rust — like Prism Launcher, but faster and cooler — with Modrinth integration, multi-instance support, Microsoft + Offline authentication, automatic Java installation, and CSS theming. Available for Windows and Linux.
+**Version 2.0.0** — A lightweight, portable, self-contained Minecraft launcher written in Rust — like Prism Launcher, but faster and cooler — with Modrinth integration, multi-instance support, Microsoft + Offline authentication, automatic Java installation, and CSS theming. Available for Windows and Linux.
+
+## Crafty v2
+
+Crafty v2 introduces the standalone Games library for ClassiCube, Horizon, and Cinnabar alongside the existing Java Edition launcher. Game clients retain their own installation, account, and update process. Crafty's automatic updater is exclusively for Crafty Launcher itself.
 
 ## Features
 
