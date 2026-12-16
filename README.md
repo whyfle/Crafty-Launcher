@@ -2,7 +2,7 @@
   <img src="assets/logo.png" alt="Crafty Launcher logo" width="160">
 </p>
 
-## Crafty Launcher Stable 2.1
+# Crafty Launcher Stable 2.1
 
 **Version 2.1.0** — A lightweight, portable, self-contained Minecraft launcher written in Rust — like Prism Launcher, but faster and cooler — with Modrinth integration, multi-instance support, Microsoft + Offline authentication, automatic Java installation, and CSS theming. Available for Windows and Linux.
 
