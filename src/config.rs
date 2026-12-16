@@ -71,7 +71,6 @@ pub struct EngineConfig {
     pub classicube_path: String,
     pub horizon_path: String,
     pub cinnabar_path: String,
-    pub oneclient_path: String,
 }
 
 impl Default for EngineConfig {
@@ -80,7 +79,6 @@ impl Default for EngineConfig {
             classicube_path: String::new(),
             horizon_path: String::new(),
             cinnabar_path: String::new(),
-            oneclient_path: String::new(),
         }
     }
 }
@@ -91,7 +89,6 @@ impl EngineConfig {
             crate::engines::GameEngine::ClassiCube => &self.classicube_path,
             crate::engines::GameEngine::Horizon => &self.horizon_path,
             crate::engines::GameEngine::Cinnabar => &self.cinnabar_path,
-            crate::engines::GameEngine::OneClient => &self.oneclient_path,
         }
     }
 
@@ -100,7 +97,6 @@ impl EngineConfig {
             crate::engines::GameEngine::ClassiCube => self.classicube_path = path,
             crate::engines::GameEngine::Horizon => self.horizon_path = path,
             crate::engines::GameEngine::Cinnabar => self.cinnabar_path = path,
-            crate::engines::GameEngine::OneClient => self.oneclient_path = path,
         }
     }
 }
