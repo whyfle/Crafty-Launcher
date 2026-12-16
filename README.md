@@ -2,13 +2,17 @@
   <img src="assets/logo.png" alt="Crafty Launcher logo" width="160">
 </p>
 
-# Crafty Launcher v2
+## Crafty Launcher Stable 2.1
 
-**Version 2.0.0** — A lightweight, portable, self-contained Minecraft launcher written in Rust — like Prism Launcher, but faster and cooler — with Modrinth integration, multi-instance support, Microsoft + Offline authentication, automatic Java installation, and CSS theming. Available for Windows and Linux.
+**Version 2.1.0** — A lightweight, portable, self-contained Minecraft launcher written in Rust — like Prism Launcher, but faster and cooler — with Modrinth integration, multi-instance support, Microsoft + Offline authentication, automatic Java installation, and CSS theming. Available for Windows and Linux.
 
-## Crafty v2
+## What’s new in 2.1
 
-Crafty v2 introduces the Clients section for ClassiCube, Horizon, and Cinnabar alongside the existing Java Edition launcher. It also installs the OneClient Modrinth modpack directly as a Crafty instance, without installing OneClient's separate launcher. External clients and modpacks retain their own update process. Crafty's automatic updater is exclusively for Crafty Launcher itself.
+- Renamed the Games library to **Clients**.
+- Added direct installation of the **OneClient Modrinth modpack** as a normal Crafty instance. The separate OneClient launcher is not installed.
+- Keeps Crafty’s automatic updater limited to Crafty Launcher itself.
+
+Crafty introduces the Clients section for ClassiCube, Horizon, and Cinnabar alongside the existing Java Edition launcher. It also installs the OneClient Modrinth modpack directly as a Crafty instance, without installing OneClient's separate launcher. External clients and modpacks retain their own update process. Crafty's automatic updater is exclusively for Crafty Launcher itself.
 
 ## Features
 
