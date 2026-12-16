@@ -190,8 +190,11 @@ pub async fn install(
             archive.unpack(&client_dir)
                 .context("Could not safely extract the official ClassiCube archive")?;
             let _ = fs::remove_file(&temporary);
-            find_executable(&client_dir, engine.executable_names())
-                .ok_or_else(|| anyhow!("ClassiCube archive did not contain its executable"))
+            let executable = find_executable(&client_dir, engine.executable_names())
+                .ok_or_else(|| anyhow!("ClassiCube archive did not contain its executable"))?;
+            fs::set_permissions(&executable, fs::Permissions::from_mode(0o755))
+                .context("Could not mark ClassiCube executable")?;
+            Ok(executable)
         } else {
             fs::rename(&temporary, &destination)
                 .with_context(|| format!("Could not install {}", engine.label()))?;
