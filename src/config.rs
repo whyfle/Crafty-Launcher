@@ -67,6 +67,42 @@ pub struct Instance {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
+pub struct EngineConfig {
+    pub classicube_path: String,
+    pub horizon_path: String,
+    pub cinnabar_path: String,
+}
+
+impl Default for EngineConfig {
+    fn default() -> Self {
+        Self {
+            classicube_path: String::new(),
+            horizon_path: String::new(),
+            cinnabar_path: String::new(),
+        }
+    }
+}
+
+impl EngineConfig {
+    pub fn path(&self, engine: crate::engines::GameEngine) -> &str {
+        match engine {
+            crate::engines::GameEngine::ClassiCube => &self.classicube_path,
+            crate::engines::GameEngine::Horizon => &self.horizon_path,
+            crate::engines::GameEngine::Cinnabar => &self.cinnabar_path,
+        }
+    }
+
+    pub fn set_path(&mut self, engine: crate::engines::GameEngine, path: String) {
+        match engine {
+            crate::engines::GameEngine::ClassiCube => self.classicube_path = path,
+            crate::engines::GameEngine::Horizon => self.horizon_path = path,
+            crate::engines::GameEngine::Cinnabar => self.cinnabar_path = path,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct LauncherConfig {
     pub username: String,
     pub ram_mb: u32,
@@ -78,6 +114,7 @@ pub struct LauncherConfig {
     pub ms_client_id: String,
     pub ms_account: Option<MicrosoftAccount>,
     pub instances: Vec<Instance>,
+    pub engines: EngineConfig,
 }
 
 impl Default for LauncherConfig {
@@ -93,6 +130,7 @@ impl Default for LauncherConfig {
             ms_client_id: String::new(),
             ms_account: None,
             instances: Vec::new(),
+            engines: EngineConfig::default(),
         }
     }
 }
