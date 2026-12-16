@@ -33,7 +33,7 @@ fn main() -> eframe::Result<()> {
     };
 
     eframe::run_native(
-        format!("Crafty Launcher v{}", env!("CARGO_PKG_VERSION")),
+        concat!("Crafty Launcher v", env!("CARGO_PKG_VERSION")),
         options,
         Box::new(|cc| Ok(Box::new(LauncherApp::new(cc)))),
     )
