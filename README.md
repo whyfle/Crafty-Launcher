@@ -8,14 +8,14 @@
 
 ## Crafty v2
 
-Crafty v2 introduces the standalone Games library for ClassiCube, Horizon, and Cinnabar alongside the existing Java Edition launcher. Game clients retain their own installation, account, and update process. Crafty's automatic updater is exclusively for Crafty Launcher itself.
+Crafty v2 introduces the Clients section for ClassiCube, Horizon, Cinnabar, and OneClient alongside the existing Java Edition launcher. OneClient can be installed as its native desktop app or imported as a Modrinth modpack into a normal Crafty instance. External clients retain their own installation, account, and update process. Crafty's automatic updater is exclusively for Crafty Launcher itself.
 
 ## Features
 
 - **Portable & Self-Contained**: On Windows, stores all data (`crafty_data/`) next to `crafty.exe`; the Linux AppImage keeps `crafty_data/` next to the `.AppImage` — move it between PCs with zero setup.
 - **Auto-Install Java**: Automatically downloads and extracts the required Eclipse Temurin JRE (`8`, `16`, `17`, or `21`) on first launch. Linux `.tar.gz` JREs are extracted natively; no system Java required.
 - **Multi-Instance**: Create, manage, and launch multiple instances simultaneously.
-- **Standalone Game Library**: Detect and launch installed ClassiCube, Horizon, and Cinnabar clients from a dedicated Games tab. Each client retains its own data and authentication. Crafty's automatic updater updates Crafty Launcher only; it does not update these game clients.
+- **Clients**: Detect and launch ClassiCube, Horizon, Cinnabar, and OneClient from a dedicated Clients tab. OneClient can be downloaded from its official release automatically, or installed as a Modrinth modpack into a separate Crafty instance. External clients retain their own data and authentication. Crafty's automatic updater updates Crafty Launcher only; it does not update these clients.
 - **Loaders & Modpacks**:
   - **Vanilla**, **Fabric**, **Quilt**, **Forge**, **NeoForge**, and **Evil Forge**
   - Unified **+ New Instance** creator with **Modrinth Modpack** (`.mrpack`) installation
