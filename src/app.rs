@@ -1280,24 +1280,7 @@ impl LauncherApp {
                         ui.label(RichText::new(subtitle).weak());
                     });
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if engine == GameEngine::OneClient {
-                            if ui.add_enabled(!self.busy, egui::Button::new("Install OneClient")).clicked() {
-                                self.busy = true;
-                                self.progress = 0.05;
-                                self.status_text = "Downloading OneClient...".to_string();
-                                let _ = self.cmd_tx.send(WorkerCmd::InstallOneClient);
-                            }
-                            if ui.add_enabled(!self.busy, egui::Button::new("Install modpack")).clicked() {
-                                self.busy = true;
-                                self.progress = 0.05;
-                                self.status_text = "Installing OneClient modpack...".to_string();
-                                let _ = self.cmd_tx.send(WorkerCmd::InstallModpack {
-                                    project_id: "oneclient-modpack".to_string(),
-                                    custom_name: Some("OneClient Modpack".to_string()),
-                                    existing_instances: self.config.instances.clone(),
-                                });
-                            }
-                        }
+
                         if ui.button("Launch").clicked() {
                             match launch_engine(engine, &current) {
                                 Ok(_) => self.push_log(format!("Started {}.", engine.label())),
