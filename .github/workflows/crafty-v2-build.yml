@@ -1,0 +1,55 @@
+name: Crafty v2 build validation
+
+on:
+  push:
+    branches:
+      - main
+      - release/crafty-v2
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux x86_64 compile and release build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1-mesa-dev \
+            libegl1-mesa-dev \
+            libxkbcommon-dev \
+            libx11-dev \
+            libxrandr-dev \
+            libxi-dev \
+            libxcursor-dev \
+            libxinerama-dev \
+            libwayland-dev \
+            libfontconfig1-dev \
+            libfreetype6-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run tests
+        run: cargo test --locked
+
+      - name: Build Crafty v2
+        run: cargo build --release --locked
+
+      - name: Upload Linux binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: crafty-v2-linux-x86_64
+          path: target/release/crafty
+          if-no-files-found: error
