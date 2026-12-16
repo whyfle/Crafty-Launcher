@@ -3,6 +3,7 @@
 mod app;
 mod auth;
 mod config;
+mod engines;
 mod logo;
 mod minecraft;
 mod modrinth;
