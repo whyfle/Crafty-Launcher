@@ -23,9 +23,9 @@ Recommends:     fontconfig
 Recommends:     xdg-utils
 
 %description
-Crafty Launcher is a lightweight Minecraft launcher written in Rust with
-Modrinth integration, multi-instance support, Microsoft and offline accounts,
-automatic Java installation, and CSS theming.
+Crafty Launcher is a lightweight Minecraft launcher written in Rust with Java Edition instances,
+standalone game clients, Modrinth integration, Microsoft and offline accounts,
+automatic Java installation, Minecraft news, and customizable themes.
 
 %prep
 
@@ -45,4 +45,4 @@ cp -a %{_sourcedir}/stage/. %{buildroot}/
 
 %changelog
 * Fri Dec 11 2026 whyfle <whyfle@users.noreply.github.com> - @VERSION@-1
-- Initial Linux package.
+- Crafty Launcher 3 Linux RPM package.

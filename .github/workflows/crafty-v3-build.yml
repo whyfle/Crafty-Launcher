@@ -1,10 +1,10 @@
-name: Crafty v2 build validation
+name: Crafty v3 build validation
 
 on:
   push:
     branches:
       - main
-      - release/crafty-v2
+      - release/crafty-v3
   pull_request:
     branches:
       - main
@@ -44,12 +44,12 @@ jobs:
       - name: Run tests
         run: cargo test
 
-      - name: Build Crafty v2
+      - name: Build Crafty v3
         run: cargo build --release
 
       - name: Upload Linux binary
         uses: actions/upload-artifact@v4
         with:
-          name: crafty-v2-linux-x86_64
+          name: crafty-v3-linux-x86_64
           path: target/release/crafty
           if-no-files-found: error
