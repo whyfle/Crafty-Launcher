@@ -11,8 +11,8 @@ on:
         required: true
         default: v3.0.0
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -72,36 +72,6 @@ jobs:
             dist/linux/SHA256SUMS-linux.txt
           if-no-files-found: error
 
-  flatpak:
-    name: Build Flatpak bundle
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Flatpak tooling
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils
-
-      - name: Install Rust SDK extension
-        run: |
-          sudo flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          sudo flatpak install --system --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//25.08
-
-      - name: Build Flatpak bundle
-        run: |
-          ./scripts/build-flatpak.sh
-          sha256sum dist/linux/*.flatpak > dist/linux/SHA256SUMS-flatpak.txt
-
-      - name: Upload Flatpak release files
-        uses: actions/upload-artifact@v4
-        with:
-          name: crafty-flatpak-v3
-          path: |
-            dist/linux/*.flatpak
-            dist/linux/SHA256SUMS-flatpak.txt
-          if-no-files-found: error
-
   windows:
     name: Build Windows installer and portable executable
     runs-on: windows-latest
@@ -137,7 +107,6 @@ jobs:
     if: github.event_name != 'pull_request'
     needs:
       - linux
-      - flatpak
       - windows
     runs-on: ubuntu-latest
     steps:
@@ -146,12 +115,6 @@ jobs:
         with:
           name: crafty-linux-v3
           path: dist/release/linux
-
-      - name: Download Flatpak files
-        uses: actions/download-artifact@v4
-        with:
-          name: crafty-flatpak-v3
-          path: dist/release/flatpak
 
       - name: Download Windows files
         uses: actions/download-artifact@v4
@@ -162,12 +125,11 @@ jobs:
       - name: Publish release and attach all files
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          tag_name: ${{ inputs.release_tag || 'v3.0.0' }}
           target_commitish: ${{ github.sha }}
           name: Crafty Launcher v3
           generate_release_notes: true
           files: |
             dist/release/linux/*
-            dist/release/flatpak/*
             dist/release/windows/*
           fail_on_unmatched_files: true
