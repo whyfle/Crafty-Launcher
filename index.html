@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Crafty Launcher – a fast, portable Minecraft launcher</title>
+<title>Crafty Launcher 3 – Minecraft, clients and modpacks in one place</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 21 7 12 12 3 7Z' fill='%2339bd86'/%3E%3Cpath d='M3 7 12 12V22L3 17Z' fill='%23228a60'/%3E%3Cpath d='M21 7 12 12V22L21 17Z' fill='%232eaa78'/%3E%3C/svg%3E">
 <link rel="shortcut icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 21 7 12 12 3 7Z' fill='%2339bd86'/%3E%3Cpath d='M3 7 12 12V22L3 17Z' fill='%23228a60'/%3E%3Cpath d='M21 7 12 12V22L21 17Z' fill='%232eaa78'/%3E%3C/svg%3E">
-<meta name="claude:search" content="Landing page for Crafty Launcher, a lightweight portable Minecraft launcher written in Rust for Windows and Linux. Shows a live mock launcher window, a theme switcher (Crafty Dark, Midnight, Mocha, Light), feature list and download links for Windows (installer, portable) and Linux (AppImage, deb, rpm, Flatpak). Similar to Prism Launcher or MultiMC pages.">
+<meta name="description" content="Crafty Launcher 3 is a lightweight Rust launcher for Minecraft Java Edition, ClassiCube, Horizon and Cinnabar. Manage instances, Modrinth modpacks, Java, accounts and themes on Windows and Linux.">
+<meta name="claude:search" content="Crafty Launcher 3 website showcasing Java Edition instances, ClassiCube, Horizon, Cinnabar, OneClient, Minecraft News, Modrinth, KDE Plasma theme, and Windows and Linux AppImage and RPM downloads.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
@@ -165,13 +166,13 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
   <header id="top" class="hero">
     <div class="fx" aria-hidden="true"><i style="--s:28px;--x:4%;--y:72%;--d:7s"></i><i style="--s:16px;--x:38%;--y:12%;--d:5s"></i><i style="--s:40px;--x:46%;--y:80%;--d:9s"></i><i style="--s:20px;--x:62%;--y:4%;--d:6s"></i><i style="--s:24px;--x:92%;--y:60%;--d:8s"></i><i style="--s:14px;--x:20%;--y:30%;--d:4.5s"></i></div>
     <div class="copy">
-    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span>Crafty Launcher</span></div><h1>Your Minecraft worlds, neatly in one place.</h1>
-    <p class="lede">A lightweight, portable Minecraft launcher built in Rust. Create instances, install loaders and browse Modrinth projects without wrestling with your setup.</p>
+    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span>Crafty Launcher</span></div><h1>One launcher. More ways to play.</h1>
+    <p class="lede">Crafty 3 brings Java Edition instances, standalone game clients, Modrinth modpacks and Minecraft news together in one lightweight Rust launcher.</p>
     <div class="cta">
       <a class="btn primary" id="dl-main" href="#download">Download Crafty</a>
       <a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher">View on GitHub</a>
     </div>
-    <p class="note">Windows x64 · Linux x86_64 (AppImage, .deb, .rpm, Flatpak)</p>
+    <p class="note">Version 3.0.0 · Windows x64 · Linux x86_64 (AppImage, RPM, DEB)</p>
     </div>
 
     <div class="stage">
@@ -188,6 +189,8 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
         <button data-v="new">New instance</button>
         <button data-v="mods">Mods</button>
         <button data-v="packs">Modpacks</button>
+        <button data-v="clients">Clients</button>
+        <button data-v="news">News</button>
       </div>
       <svg id="app" viewBox="0 0 1160 640" role="img" aria-label="Crafty Launcher window" style="width:100%;height:auto;display:block;font-family:system-ui,'Segoe UI',Ubuntu,sans-serif"></svg>
     </div>
@@ -195,24 +198,24 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
 
 
   <section id="inside">
-    <h2>A closer look at Crafty</h2>
-    <p class="product-intro">A straightforward interface that keeps the important controls close: instance creation, Java settings, themes, storage and account options.</p>
+    <h2>A closer look at Crafty 3</h2>
+    <p class="product-intro">Detached windows keep instance creation and client management focused, while Settings brings Java, themes, storage and accounts together.</p>
     <div class="product-grid">
       <article class="product-panel">
         <h3>Instance creation</h3>
-        <p>Choose a Minecraft version, pick a loader, name your instance and create it. Modrinth modpacks have their own install flow.</p>
+        <p>Choose a Minecraft version and loader, or install a Modrinth modpack. OneClient and Horizon are available alongside the familiar Java Edition loaders.</p>
         <div class="mock-window" style="margin-top:16px">
           <div class="mock-title"><span class="dot"></span>Crafty</div>
           <div class="mock-nav"><div class="mock-logo"><svg viewBox="0 0 24 24"><path d="M12 2l9 5-9 5-9-5z" fill="#39bd86"/><path d="M3 7l9 5v10l-9-5z" fill="#39bd86" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="#39bd86" opacity=".8"/></svg>Crafty</div><span class="mock-tab">Play</span><span style="color:#aab4b0">Modrinth</span></div>
-          <div class="mock-content"><div class="mock-heading">Instances</div><div class="mock-form"><div class="mock-form-title"><b>New Instance</b><span style="color:#78837e">|</span><span class="mock-chip">Custom / Loader</span><span style="color:#aab4b0">Modrinth Modpack</span></div><div class="mock-field">Name: <span class="mock-input">My Instance</span></div><div class="mock-field">Minecraft: <span class="mock-input">26.4　⌄</span> <span>□ Snapshots</span></div><div class="mock-field">Loader: <span class="mock-radio active">Fabric</span><span class="mock-radio">Vanilla</span><span class="mock-radio">Quilt</span><span class="mock-radio">Forge</span><span class="mock-radio">NeoForge</span><span class="mock-radio">Evil Forge</span></div><div class="mock-actions"><span class="mock-action primary">Create Instance</span><span class="mock-action">Cancel</span></div></div><div style="border:1px solid #46514c;border-radius:4px;padding:7px;margin-top:9px;color:#89948f;font-size:12px">No instances yet. Create one to get started.</div></div>
+          <div class="mock-content"><div class="mock-heading">Instances</div><div class="mock-form"><div class="mock-form-title"><b>New Instance</b><span style="color:#78837e">|</span><span class="mock-chip">Custom / Loader</span><span style="color:#aab4b0">Modrinth Modpack</span></div><div class="mock-field">Name: <span class="mock-input">My Instance</span></div><div class="mock-field">Minecraft: <span class="mock-input">26.4　⌄</span> <span>□ Snapshots</span></div><div class="mock-field">Loader: <span class="mock-radio active">Fabric</span><span class="mock-radio">Vanilla</span><span class="mock-radio">Quilt</span><span class="mock-radio">Forge</span><span class="mock-radio">NeoForge</span><span class="mock-radio">OneClient</span></div><div class="mock-actions"><span class="mock-action primary">Create Instance</span><span class="mock-action">Cancel</span></div></div><div style="border:1px solid #46514c;border-radius:4px;padding:7px;margin-top:9px;color:#89948f;font-size:12px">No instances yet. Create one to get started.</div></div>
         </div>
       </article>
       <article class="product-panel">
         <h3>Settings and accounts</h3>
-        <p>Manage memory allocation, Java, appearance, portable storage and your sign-in mode from compact settings windows.</p>
+        <p>Manage memory, Java, appearance, storage and account sign-in from Settings. KDE Plasma colors are detected automatically.</p>
         <div class="mock-settings" style="margin-top:16px">
-          <div class="mock-window settings-window"><div class="mock-title" style="margin:-12px -12px 8px">Crafty — Settings</div><div class="settings-section"><h4>Memory &amp; Java</h4><div class="settings-line">RAM Allocation <span class="settings-track"></span> <b>2048 MB</b></div><div class="settings-line">Extra JVM Args: <span class="mock-input">e.g. -XX:+UseG1GC</span></div><div class="settings-line">Java Path: <span class="mock-input">Auto-detect / Portable</span></div><div class="settings-line" style="color:#48c48a">Portable Java will auto-install on first launch.</div></div><div class="settings-section"><h4>Theme &amp; CSS</h4><div class="settings-line"><span class="theme-pill">Crafty Dark</span> Midnight　 Mocha　 Light</div></div><div class="settings-section"><h4>Storage &amp; Account</h4><div class="settings-line">Data: C:\Users\you\AppData\Local\Crafty</div><div class="settings-line">Microsoft Client ID: Default Crafty Azure Client ID</div></div></div>
-          <div class="mock-window account-window"><div class="mock-title" style="margin:-12px -12px 10px">Crafty — Account</div><h4>Choose an account mode</h4><div class="settings-line"><span class="account-option active">Offline Mode</span><span class="account-option">Microsoft Account</span></div><div class="settings-line">Offline Username: <span class="mock-input">Player</span></div></div>
+          <div class="mock-window settings-window"><div class="mock-title" style="margin:-12px -12px 8px">Crafty — Settings</div><div class="settings-section"><h4>Memory &amp; Java</h4><div class="settings-line">RAM Allocation <span class="settings-track"></span> <b>2048 MB</b></div><div class="settings-line">Extra JVM Args: <span class="mock-input">e.g. -XX:+UseG1GC</span></div><div class="settings-line">Java Path: <span class="mock-input">Auto-detect / Portable</span></div><div class="settings-line" style="color:#48c48a">Portable Java will auto-install on first launch.</div></div><div class="settings-section"><h4>Theme &amp; CSS</h4><div class="settings-line"><span class="theme-pill">Crafty Dark</span> Midnight　 Mocha　 Light　 KDE Plasma</div></div><div class="settings-section"><h4>Storage &amp; Account</h4><div class="settings-line">Data: C:\Users\you\AppData\Local\Crafty</div><div class="settings-line">Microsoft Client ID: Default Crafty Azure Client ID</div></div></div>
+          <div class="mock-window account-window"><div class="mock-title" style="margin:-12px -12px 10px">Crafty — Settings · Accounts</div><h4>Choose an account mode</h4><div class="settings-line"><span class="account-option active">Offline Mode</span><span class="account-option">Microsoft Account</span></div><div class="settings-line">Offline Username: <span class="mock-input">Player</span></div></div>
         </div>
       </article>
     </div>
@@ -220,14 +223,16 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
 
   <section id="capabilities">
     <h2>Built around the way you play</h2>
-    <p class="product-intro">Crafty keeps setup simple while giving you the controls you need when you want to customize a Minecraft installation.</p>
+    <p class="product-intro">Crafty 3 covers the full flow: create Java instances, manage standalone clients, follow Minecraft news and customize the launcher.</p>
     <div class="feature-detail">
       <article class="feature-card"><div class="feature-icon">01</div><h3>Separate instances</h3><p>Keep different Minecraft versions, mod setups and worlds organized independently.</p></article>
-      <article class="feature-card"><div class="feature-icon">02</div><h3>Loader choice</h3><p>Set up Vanilla, Fabric, Quilt, Forge, NeoForge or Evil Forge from the instance creator.</p></article>
+      <article class="feature-card"><div class="feature-icon">02</div><h3>Loader choice</h3><p>Set up Vanilla, Fabric, Quilt, Forge, NeoForge, OneClient or Horizon from the instance creator.</p></article>
       <article class="feature-card"><div class="feature-icon">03</div><h3>Modrinth integration</h3><p>Discover mods and modpacks, then install supported projects through the launcher.</p></article>
       <article class="feature-card"><div class="feature-icon">04</div><h3>Java handled for you</h3><p>Let Crafty auto-detect Java or use its portable Java setup when needed.</p></article>
       <article class="feature-card"><div class="feature-icon">05</div><h3>Flexible appearance</h3><p>Switch between built-in themes or customize the interface with CSS.</p></article>
       <article class="feature-card"><div class="feature-icon">06</div><h3>Portable data</h3><p>Keep launcher data together in its data folder and move your setup more easily.</p></article>
+      <article class="feature-card"><div class="feature-icon">07</div><h3>Standalone clients</h3><p>Install and launch ClassiCube, Horizon and Cinnabar from the detached Clients window.</p></article>
+      <article class="feature-card"><div class="feature-icon">08</div><h3>Minecraft News</h3><p>Read the live Minecraft News &amp; Blog feed without leaving Crafty.</p></article>
     </div>
   </section>
 
@@ -235,8 +240,8 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
     <h2>From download to launch</h2>
     <div class="steps">
       <article class="step"><h3>Install or unpack</h3><p>On Windows, pick the installer or the portable build. On Linux, grab the AppImage, a .deb or .rpm, or the Flatpak.</p></article>
-      <article class="step"><h3>Create an instance</h3><p>Pick a Minecraft version and loader, or select a Modrinth modpack to get started.</p></article>
-      <article class="step"><h3>Configure and play</h3><p>Adjust memory, Java and appearance in Settings, then launch your instance.</p></article>
+      <article class="step"><h3>Create an instance</h3><p>Create a Java instance, install a OneClient modpack, or open Clients to prepare ClassiCube, Horizon or Cinnabar.</p></article>
+      <article class="step"><h3>Configure and play</h3><p>Manage accounts, memory, Java and themes in Settings, then launch an instance or standalone client.</p></article>
     </div>
   </section>
 
@@ -244,28 +249,28 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
     <h2>Quick questions</h2>
     <div class="faq">
       <details><summary>Is Crafty portable?</summary><p>Yes. The portable build is designed to run from a folder, with launcher data stored in its data directory.</p></details>
-      <details><summary>Which Minecraft loaders are supported?</summary><p>The instance creator lists Vanilla, Fabric, Quilt, Forge, NeoForge and Evil Forge.</p></details>
+      <details><summary>Which Minecraft loaders are supported?</summary><p>The instance creator lists Vanilla, Fabric, Quilt, Forge, NeoForge and OneClient.</p></details>
       <details><summary>Can I install modpacks?</summary><p>Crafty includes a Modrinth Modpack creation flow for supported .mrpack files and projects.</p></details>
       <details><summary>Can I customize the interface?</summary><p>Yes. Choose one of the built-in themes or use the Custom CSS option in settings.</p></details>
     </div>
   </section>
 
   <section id="features">
-    <h2>Everything in one small exe</h2>
+    <h2>Crafty 3, at a glance</h2>
     <div class="feat">
       <div><h3>Portable by design</h3><p>All your data lives in <code>crafty_data/</code> next to the exe. Copy the folder to another PC and keep playing.</p></div>
       <div><h3>Java sorts itself out</h3><p>Crafty downloads the right Eclipse Temurin JRE (8, 16, 17 or 21) the first time you launch.</p></div>
       <div><h3>Many instances at once</h3><p>Create, manage and run several instances side by side.</p></div>
-      <div><h3>Every loader</h3><p>Vanilla, Fabric, Quilt, Forge, NeoForge and Evil Forge, plus <code>.mrpack</code> modpack installs.</p></div>
+      <div><h3>Every loader</h3><p>Vanilla, Fabric, Quilt, Forge, NeoForge, OneClient and Horizon, plus <code>.mrpack</code> modpack installs.</p></div>
       <div><h3>Modrinth built in</h3><p>Browse popular, updated and new projects. Install a mod and its dependencies in one click, and toggle mods on or off just as easily.</p></div>
       <div><h3>Your accounts, your way</h3><p>Sign in with Microsoft using a device code, or play in offline mode.</p></div>
-      <div><h3>Themes and custom CSS</h3><p>Pick Crafty Dark, Midnight, Mocha or Light, or edit <code>crafty_data/theme.css</code> and watch it update live.</p></div>
+      <div><h3>Themes and custom CSS</h3><p>Pick Crafty Dark, Midnight, Mocha, Light or KDE Plasma, or edit <code>crafty_data/theme.css</code> and watch it update live.</p></div>
       <div><h3>Written in Rust</h3><p>Quick to open, easy on memory, and no console window getting in the way.</p></div>
     </div>
   </section>
 
   <section id="download">
-    <h2>Pick your flavor</h2>
+    <h2>Get Crafty 3</h2>
     <h3 class="os" id="dl-windows">Windows</h3>
     <div class="dl">
       <div class="box"><h3>Installer</h3><p>Per-user install with a Start Menu entry and an optional desktop shortcut. Uninstalling keeps your <code>crafty_data/</code> unless you choose to delete it.</p><a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get crafty-installer.exe</a></div>
@@ -273,14 +278,14 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
     </div>
     <h3 class="os" id="dl-linux">Linux</h3>
     <div class="dl">
-      <div class="box"><h3>AppImage</h3><p>Portable build for any distribution. Make it executable and run it; <code>crafty_data/</code> is created next to the file.</p><code class="cmd">chmod +x Crafty-Launcher-*.AppImage
-./Crafty-Launcher-*.AppImage</code><a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .AppImage</a></div>
+      <div class="box"><h3>AppImage</h3><p>Portable Linux build. No system-wide installation is needed; your <code>crafty_data/</code> folder is created beside the AppImage.</p><code class="cmd">chmod +x Crafty-Launcher-3.0.0-x86_64.AppImage
+./Crafty-Launcher-3.0.0-x86_64.AppImage</code><a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .AppImage</a></div>
       <div class="box"><h3>Flatpak</h3><p>Sandboxed install that works on any distribution with Flatpak. Your data lives in <code>~/.var/app/io.github.whyfle.Crafty</code>.</p><code class="cmd">flatpak install --user ./Crafty-Launcher-*.flatpak
 flatpak run io.github.whyfle.Crafty</code><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .flatpak</a></div>
       <div class="box"><h3>Debian / Ubuntu</h3><p>Native package for apt-based distributions. Your data lives in <code>~/.local/share/crafty</code>.</p><code class="cmd">sudo apt install ./crafty-launcher_*_amd64.deb</code><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .deb</a></div>
-      <div class="box"><h3>Fedora / RHEL</h3><p>Native package for dnf-based distributions. Your data lives in <code>~/.local/share/crafty</code>.</p><code class="cmd">sudo dnf install ./crafty-launcher-*.x86_64.rpm</code><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .rpm</a></div>
+      <div class="box"><h3>Fedora / RHEL · RPM</h3><p>Native package for Fedora and RHEL-family distributions. Your data lives in <code>~/.local/share/crafty</code>.</p><code class="cmd">sudo dnf install ./crafty-launcher-3.0.0-1.x86_64.rpm</code><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .rpm</a></div>
     </div>
-    <p class="note" style="margin-top:18px">Linux files are on the same release page; look for the one ending in <code>.AppImage</code>, <code>.flatpak</code>, <code>.deb</code> or <code>.rpm</code>. Set <code>CRAFTY_DATA_DIR</code> to keep your data somewhere else.</p>
+    <p class="note" style="margin-top:18px">Linux AppImage and RPM packages are built by the v3 release workflow. Set <code>CRAFTY_DATA_DIR</code> to keep your data somewhere else.</p>
   </section>
 
   <footer>
@@ -317,10 +322,10 @@ flatpak run io.github.whyfle.Crafty</code><a class="btn ghost" href="https://git
     return R(.5,.5,1159,639,B,L,8)+'<g transform="translate(15,14) scale(.55)">'+CUBE+'</g>'+T(41,30,'Crafty',X,13)
     +'<path d="M1026 25h10M1073 20h10v10h-10zM1118 20l10 10m0-10l-10 10" style="stroke:'+X+';fill:none"/>'
     +'<g transform="translate(22,50) scale(.9)">'+CUBE+'</g>'+T(55,72,'Crafty',A,22)+'<path d="M119 48v30M1 88h1158M1 598h1158" style="stroke:'+L+'"/>'
-    +(tab==='play'?G('play',pill(130,54,30,'Play',20))+G('mods',T(198,69,'Modrinth',X,13,'text-anchor="middle"')):G('play',T(145,69,'Play',X,13,'text-anchor="middle"'))+G('mods',pill(168,54,60,'Modrinth',20)))
+    +G('play',tab==='play'?pill(130,54,38,'Play',20):T(149,69,'Play',X,13,'text-anchor="middle"'))+G('clients',tab==='clients'?pill(180,54,60,'Clients',20):T(210,69,'Clients',X,13,'text-anchor="middle"'))+G('news',tab==='news'?pill(254,54,43,'News',20):T(275,69,'News',X,13,'text-anchor="middle"'))+G('mods',tab==='mods'||tab==='packs'?pill(311,54,68,'Modrinth',20):T(345,69,'Modrinth',X,13,'text-anchor="middle"'))
     +btn(990,53,88,'Offline: Player')+btn(1086,53,54,'Settings')+T(19,617,'Showing 25 Modrinth results',M,12)+btn(1074,606,64,'Show Logs',18);
   }
-  var EMPTY='No instances yet. Click \'+ New Instance\' above to create a Vanilla, Fabric, Quilt, Forge, NeoForge, Evil Forge, or Modrinth Modpack instance!';
+  var EMPTY='No instances yet. Click \'+ New Instance\' above to create a Vanilla, Fabric, Quilt, Forge, NeoForge, OneClient, Horizon, or Modrinth Modpack instance!';
   function emptyBox(y){return R(18,y,778,24,'none',L,3)+T(25,y+17,EMPTY,X,12.5)}
   function G(go,inner){return '<g data-go="'+go+'" style="cursor:pointer">'+inner+'</g>'}
   function ib(n,y){var s=DONE[n]||0;return G('i:'+n,R(1074,y+26,64,17,s===2?A:L,'',3)+T(1106,y+39,['Install','Installing…','Installed'][s],s===2?O:M,12,'text-anchor="middle"'))}
@@ -329,13 +334,36 @@ flatpak run io.github.whyfle.Crafty</code><a class="btn ghost" href="https://git
     INST.forEach(function(r,i){var y=129+i*64;h+=R(18,y,1122,56,S,L,4)+'<g transform="translate(30,'+(y+14)+') scale(1.2)">'+CUBE+'</g>'+T(68,y+25,r.n,A,16)+T(68,y+44,r.m,M,12)+btn(1052,y+18,76,'Play',20,A)});
     return INST.length?h:h+emptyBox(129);
   }
+  function clients(){
+    var h=T(19,114,'Clients',M,18)+T(19,140,'Install, prepare and launch standalone game clients',X,12.5);
+    var rows=[['ClassiCube','Classic Minecraft client','Installed'],['Horizon','Modern Rust-based client','Prepare'],['Cinnabar','Standalone Minecraft client','Install']];
+    rows.forEach(function(r,i){
+      var y=164+i*112;
+      h+=R(18,y,1122,96,S,L,5)+'<g transform="translate(30,'+(y+24)+') scale(1.35)">'+CUBE+'</g>'
+        +T(78,y+34,r[0],A,17)+T(78,y+57,r[1],M,12)
+        +btn(1024,y+31,96,r[2],24,r[2]==='Installed'?A:X);
+    });
+    return h;
+  }
+  function news(){
+    var h=T(19,114,'Minecraft News + Blog',M,18)+T(19,140,'A live feed of updates from the Minecraft team',X,12.5);
+    var rows=[['Minecraft: Java Edition','Latest game updates and release notes'],['Minecraft Snapshot','Development snapshots and previews'],['Minecraft Blog','News, events and community stories']];
+    rows.forEach(function(r,i){
+      var y=164+i*112;
+      h+=R(18,y,1122,96,S,L,5)+R(30,y+18,108,60,A,'',4)
+        +T(43,y+43,'MINECRAFT',O,11)+T(43,y+60,'NEWS',O,11)
+        +T(158,y+38,r[0],A,17)+T(158,y+62,r[1],M,12)
+        +btn(1024,y+31,96,'Read',24);
+    });
+    return h;
+  }
   function form(){
     var h=T(19,114,'Instances',M,18)+G('new',btn(1046,98,92,'+ New Instance'))+R(15,125,448,128,'none',L,4)
     +T(21,150,'New Instance',X,16)+'<path d="M123 134v20" style="stroke:'+L+'"/>'+pill(133,136,100,'Custom / Loader')+T(245,150,'Modrinth Modpack',X,13)
     +T(21,176,'Name:',M,13)+R(66,162,248,18,S,'',2)+T(71,176,'My Instance',X,13)
     +T(21,199,'Minecraft:',M,13)+R(87,187,98,17,L,'',3)+T(93,200,'26.4',X,13)+'<path d="M168 192l5 6 5-6z" style="fill:'+X+'"/>'+R(196,189,13,13,'none',M,2)+T(215,200,'Snapshots',X,13)
     +T(21,223,'Loader:',M,13);
-    [['Fabric',76],['Vanilla',150],['Quilt',198],['Forge',247],['NeoForge',305],['Evil Forge',393]].forEach(function(l,i){
+    [['Fabric',76],['Vanilla',150],['Quilt',198],['Forge',247],['NeoForge',305],['OneClient',393]].forEach(function(l,i){
       h+='<circle cx="'+l[1]+'" cy="219" r="5" style="fill:none;stroke:'+M+'"/>'+(i?'':'<circle cx="76" cy="219" r="2.5" style="fill:'+X+'"/>')+T(l[1]+10,223,l[0],X,13);
     });
     return h+G('create',btn(21,232,118,'Create Instance',18,A))+G('play',btn(147,232,58,'Cancel',18))+(INST.length?'':emptyBox(264));
@@ -365,7 +393,7 @@ flatpak run io.github.whyfle.Crafty</code><a class="btn ghost" href="https://git
   }
   var vb=document.querySelectorAll('.themes button[data-v]'),app=document.getElementById('app');
   function show(v){
-    app.innerHTML=chrome(v==='play'||v==='new'?'play':'mod')+(v==='play'?play():v==='new'?form():list(v==='packs'?PACKS:MODS,v==='packs'));
+    app.innerHTML=chrome(v==='new'?'play':v)+(v==='play'?play():v==='new'?form():v==='clients'?clients():v==='news'?news():list(v==='packs'?PACKS:MODS,v==='packs'));
     vb.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false')});
   }
   var DONE={},INST=[],cur='mods',auto=true,hov=false,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -380,7 +408,7 @@ flatpak run io.github.whyfle.Crafty</code><a class="btn ghost" href="https://git
     show(go);
   });
   setInterval(function(){
-    if(auto&&!hov&&!reduce&&!document.hidden){var o=['mods','packs','new','play'];show(o[(o.indexOf(cur)+1)%4])}
+    if(auto&&!hov&&!reduce&&!document.hidden){var o=['mods','packs','new','play','clients','news'];show(o[(o.indexOf(cur)+1)%4])}
   },4500);
   show('mods');
 })();
