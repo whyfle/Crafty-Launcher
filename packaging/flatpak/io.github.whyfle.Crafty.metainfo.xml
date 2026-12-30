@@ -15,9 +15,11 @@
       automatic Java installation and CSS theming.
     </p>
     <ul>
-      <li>Vanilla, Fabric, Quilt, Forge, NeoForge and Evil Forge instances</li>
+      <li>Vanilla, Fabric, Quilt, Forge, NeoForge, OneClient and Horizon instances</li>
       <li>Install Modrinth modpacks (.mrpack), mods and their dependencies</li>
       <li>Downloads the right Java runtime for each Minecraft version</li>
+      <li>ClassiCube, Horizon and Cinnabar standalone clients</li>
+      <li>Minecraft News &amp; Blog feed and KDE Plasma theme detection</li>
       <li>Built-in themes plus live custom CSS</li>
     </ul>
     <p>Crafty Launcher is not affiliated with Mojang or Microsoft.</p>
@@ -36,6 +38,7 @@
   </keywords>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="3.0.0" date="2026-12-30"/>
     <release version="1.0.0" date="2026-12-11"/>
   </releases>
 </component>
