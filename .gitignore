@@ -6,3 +6,4 @@ crafty_data/
 Thumbs.db
 .DS_Store
 .flatpak-builder/
+.local/

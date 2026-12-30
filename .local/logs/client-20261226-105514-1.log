@@ -1,7 +1,0 @@
-CLIENT_SESSION_START version=0.4.1 commit=574072a5f95f904de6dca436131185113c76f7a1 profile=release session=7d367caa0eff2aa2 timestamp_ms=1798282514342
-2026-12-26T10:55:14.391678Z  WARN ThreadId(15) cinnabar::app::startup: optional vanilla sound-definition carrier was not found at /home/whyfle/Documents/Crafty-Launcher/.local/assets/compiled/vanilla-v1.mcbeaud; named PlaySound lookups count as unresolved skips until it exists. Build the carrier at that exact custom location with `make audio-assets AUDIO_ASSET_BLOB='/home/whyfle/Documents/Crafty-Launcher/.local/assets/compiled/vanilla-v1.mcbeaud' AUDIO_ASSET_REPORT='/home/whyfle/Documents/Crafty-Launcher/.local/assets/compiled/audio-assets.json'`.
-2026-12-26T10:55:14.391710Z  WARN ThreadId(15) assets::carriers::startup::audio_pcm_carrier: optional finite PCM carrier absent at /home/whyfle/Documents/Crafty-Launcher/.local/assets/compiled/vanilla-v1.mcbepcm; named playback inactive; make audio-pcm-assets
-2026-12-26T10:55:14.393261Z  WARN ThreadId(15) cinnabar::app::startup: optional sound bank was not found; run `make audio-bank-assets` (or `make assets`) to enable playback
-2026-12-26T10:55:14.400445Z  INFO crash-monitor launcher_host::lifecycle::crash::monitor: crash monitor connected
-cinnabar failed: load required menu assets: could not read required atmosphere asset carrier at /home/whyfle/Documents/Crafty-Launcher/.local/assets/compiled/vanilla-v1.mcbeatm: No such file or directory (os error 2)
-rebuild local atmosphere assets with: make atmosphere-assets: No such file or directory (os error 2)
