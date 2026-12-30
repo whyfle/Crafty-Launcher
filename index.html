@@ -196,6 +196,29 @@ footer{font-family:ui-monospace,monospace;font-size:.75rem}
 @media(max-width:980px){.hero{grid-template-columns:1fr;min-height:auto;padding-bottom:70px}.hero:after{bottom:12px}}
 @media(prefers-reduced-motion:no-preference){.stage{animation:stageIn .8s both}@keyframes stageIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}}
 
+
+/* Refinements from the v3 desktop walkthrough */
+.hero-brand{align-items:center;gap:14px;margin-bottom:20px}
+.hero-brand>span{display:flex;flex-direction:column;gap:0;line-height:.86;letter-spacing:-.075em;font-size:clamp(2.35rem,4.2vw,4rem);font-weight:800;white-space:nowrap}
+.hero-brand .brand-line{display:block}
+.stage{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.stage::before{display:none}
+.stage:after{display:none}
+.win{border:0;border-radius:9px;box-shadow:0 22px 60px rgba(0,0,0,.24);background:var(--surface)}
+.bar{border-bottom:0;background:color-mix(in srgb,var(--surface) 88%,var(--accent) 12%)}
+.side{border-right:0;background:color-mix(in srgb,var(--surface) 94%,var(--bg))}
+.side b{background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.row{border-bottom:0;margin:5px 0;padding:12px 10px;border-radius:7px;background:color-mix(in srgb,var(--bg) 62%,var(--surface))}
+.row:last-child{border:0}
+.product-panel{border:0;border-radius:12px;background:color-mix(in srgb,var(--surface) 94%,var(--accent) 6%)}
+.mock-window{border:0;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.16)}
+.mock-title{border:0}
+.mock-form{border:0;background:rgba(255,255,255,.025)}
+.settings-section{border-bottom:1px solid color-mix(in srgb,#89958e 22%,transparent)}
+.feature-card,.dl .box,.faq details{border-width:0;box-shadow:0 12px 32px rgba(0,0,0,.10)}
+.feature-card:after{display:none}
+@media(max-width:720px){.hero-brand>span{font-size:2.55rem}.stage{margin-top:12px}}
+
 </style>
 </head>
 <body>
@@ -203,8 +226,8 @@ footer{font-family:ui-monospace,monospace;font-size:.75rem}
   <header id="top" class="hero">
     <div class="fx" aria-hidden="true"><i style="--s:28px;--x:4%;--y:72%;--d:7s"></i><i style="--s:16px;--x:38%;--y:12%;--d:5s"></i><i style="--s:40px;--x:46%;--y:80%;--d:9s"></i><i style="--s:20px;--x:62%;--y:4%;--d:6s"></i><i style="--s:24px;--x:92%;--y:60%;--d:8s"></i><i style="--s:14px;--x:20%;--y:30%;--d:4.5s"></i></div>
     <div class="copy">
-    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span>Crafty Launcher</span></div><h1>Your worlds. Your clients. One control room.</h1>
-    <p class="lede">A command center for Minecraft Java, standalone clients and Modrinth modpacks. Build your setup, keep every instance in orbit, and launch from one lightweight Rust app.</p>
+    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span><span class="brand-line">Crafty</span><span class="brand-line">Launcher</span></span></div><h1>Your worlds. Your clients. One control room.</h1>
+    <p class="lede">One calm place for your Minecraft worlds, standalone clients and modpacks. Crafty 3 brings your setup, desktop preferences and launch options together in one lightweight Rust app.</p>
     <div class="cta">
       <a class="btn primary" id="dl-main" href="#download">Download Crafty</a>
       <a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher">View on GitHub</a>
@@ -249,7 +272,7 @@ footer{font-family:ui-monospace,monospace;font-size:.75rem}
       </article>
       <article class="product-panel">
         <h3>Settings and accounts</h3>
-        <p>Manage memory, Java, appearance, storage and account sign-in from Settings. KDE Plasma colors are detected automatically.</p>
+        <p>Tune Java, memory, accounts and appearance in one place. On KDE Plasma, Crafty can follow your desktop color scheme and use the matching icon integration.</p>
         <div class="mock-settings" style="margin-top:16px">
           <div class="mock-window settings-window"><div class="mock-title" style="margin:-12px -12px 8px">Crafty — Settings</div><div class="settings-section"><h4>Memory &amp; Java</h4><div class="settings-line">RAM Allocation <span class="settings-track"></span> <b>2048 MB</b></div><div class="settings-line">Extra JVM Args: <span class="mock-input">e.g. -XX:+UseG1GC</span></div><div class="settings-line">Java Path: <span class="mock-input">Auto-detect / Portable</span></div><div class="settings-line" style="color:#48c48a">Portable Java will auto-install on first launch.</div></div><div class="settings-section"><h4>Theme &amp; CSS</h4><div class="settings-line"><span class="theme-pill">Crafty Dark</span> Midnight　 Mocha　 Light　 KDE Plasma</div></div><div class="settings-section"><h4>Storage &amp; Account</h4><div class="settings-line">Data: C:\Users\you\AppData\Local\Crafty</div><div class="settings-line">Microsoft Client ID: Default Crafty Azure Client ID</div></div></div>
           <div class="mock-window account-window"><div class="mock-title" style="margin:-12px -12px 10px">Crafty — Settings · Accounts</div><h4>Choose an account mode</h4><div class="settings-line"><span class="account-option active">Offline Mode</span><span class="account-option">Microsoft Account</span></div><div class="settings-line">Offline Username: <span class="mock-input">Player</span></div></div>
@@ -268,8 +291,10 @@ footer{font-family:ui-monospace,monospace;font-size:.75rem}
       <article class="feature-card"><div class="feature-icon">04</div><h3>Java handled for you</h3><p>Let Crafty auto-detect Java or use its portable Java setup when needed.</p></article>
       <article class="feature-card"><div class="feature-icon">05</div><h3>Flexible appearance</h3><p>Switch between built-in themes or customize the interface with CSS.</p></article>
       <article class="feature-card"><div class="feature-icon">06</div><h3>Portable data</h3><p>Keep launcher data together in its data folder and move your setup more easily.</p></article>
-      <article class="feature-card"><div class="feature-icon">07</div><h3>Standalone clients</h3><p>Install and launch ClassiCube, Horizon and Cinnabar from the detached Clients window.</p></article>
+      <article class="feature-card"><div class="feature-icon">07</div><h3>Standalone clients</h3><p>Manage ClassiCube, Horizon and Cinnabar from the Clients window. Horizon also supports offline use.</p></article>
       <article class="feature-card"><div class="feature-icon">08</div><h3>Minecraft News</h3><p>Read the live Minecraft News &amp; Blog feed without leaving Crafty.</p></article>
+      <article class="feature-card"><div class="feature-icon">09</div><h3>Desktop-aware appearance</h3><p>Use KDE Plasma integration to keep Crafty aligned with your desktop colors and icon preferences.</p></article>
+      <article class="feature-card"><div class="feature-icon">10</div><h3>Horizon offline</h3><p>Prepare and use Horizon in offline mode when you don't want to sign in.</p></article>
     </div>
   </section>
 
@@ -288,7 +313,7 @@ footer{font-family:ui-monospace,monospace;font-size:.75rem}
       <details><summary>Is Crafty portable?</summary><p>Yes. The portable build is designed to run from a folder, with launcher data stored in its data directory.</p></details>
       <details><summary>Which Minecraft loaders are supported?</summary><p>The instance creator lists Vanilla, Fabric, Quilt, Forge, NeoForge and OneClient.</p></details>
       <details><summary>Can I install modpacks?</summary><p>Crafty includes a Modrinth Modpack creation flow for supported .mrpack files and projects.</p></details>
-      <details><summary>Can I customize the interface?</summary><p>Yes. Choose one of the built-in themes or use the Custom CSS option in settings.</p></details>
+      <details><summary>Can I customize the interface?</summary><p>Yes. Choose a built-in theme, use Custom CSS, or let the KDE Plasma integration match your desktop appearance.</p></details>
     </div>
   </section>
 
@@ -303,6 +328,7 @@ footer{font-family:ui-monospace,monospace;font-size:.75rem}
       <div><h3>Your accounts, your way</h3><p>Sign in with Microsoft using a device code, or play in offline mode.</p></div>
       <div><h3>Themes and custom CSS</h3><p>Pick Crafty Dark, Midnight, Mocha, Light or KDE Plasma, or edit <code>crafty_data/theme.css</code> and watch it update live.</p></div>
       <div><h3>Written in Rust</h3><p>Quick to open, easy on memory, and no console window getting in the way.</p></div>
+      <div><h3>KDE Plasma integration</h3><p>Crafty can pick up the desktop's color scheme and icon styling for a more native feel.</p></div>
     </div>
   </section>
 
