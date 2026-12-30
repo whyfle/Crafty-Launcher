@@ -159,6 +159,43 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
 @media(max-width:850px){.product-grid,.mock-settings{grid-template-columns:1fr}.feature-detail,.steps{grid-template-columns:1fr 1fr}.faq{grid-template-columns:1fr}}
 @media(max-width:560px){.feature-detail,.steps{grid-template-columns:1fr}.hero-brand svg{width:46px;height:46px}}
 
+
+/* Crafty 3 — signal-room visual system */
+:root{--bg:#0b100e;--surface:#121b17;--line:#263b30;--text:#eff8ed;--muted:#91a99a;--accent:#b8f34b;--on-accent:#101a08;--ctl:#506b59;--glow-a:rgba(184,243,75,.12);--glow-b:rgba(38,190,126,.10)}
+:root[data-theme="crafty"]{--bg:#0b100e;--surface:#121b17;--line:#263b30;--text:#eff8ed;--muted:#91a99a;--accent:#b8f34b;--on-accent:#101a08;--ctl:#506b59;--glow-a:rgba(184,243,75,.12);--glow-b:rgba(38,190,126,.10)}
+body{background-image:linear-gradient(rgba(184,243,75,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(184,243,75,.025) 1px,transparent 1px);background-size:34px 34px}
+body::before{background:radial-gradient(ellipse 42% 42% at 82% 32%,rgba(184,243,75,.12),transparent 72%),radial-gradient(ellipse 40% 42% at 10% 85%,rgba(32,190,126,.10),transparent 74%),var(--bg)}
+.hero{min-height:92svh;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,4vw,64px)}
+.hero:after{content:"CRAFTY / SYSTEM 03";position:absolute;left:0;bottom:18px;color:var(--muted);font:700 .7rem/1 ui-monospace,monospace;letter-spacing:.18em;opacity:.65}
+.hero-brand{gap:16px}
+.hero-brand span{font-size:clamp(2.4rem,4.4vw,4.2rem);letter-spacing:-.075em}
+.hero-brand svg{width:66px;height:66px;filter:drop-shadow(0 0 18px rgba(184,243,75,.25))}
+h1{font-size:clamp(3.2rem,6.6vw,6.4rem);max-width:9ch;letter-spacing:-.075em;line-height:.88}
+.lede{font-size:1.08rem;line-height:1.7;max-width:39ch}
+.copy{position:relative}
+.copy:before{content:"V3.0.0  /  RELEASE BUILD";display:inline-block;margin:0 0 22px;padding:7px 10px;border:1px solid var(--accent);border-radius:3px;color:var(--accent);font:700 .7rem/1 ui-monospace,monospace;letter-spacing:.14em}
+.btn{border-radius:4px;padding:14px 20px;font-weight:800;letter-spacing:.01em}
+.btn.primary{box-shadow:5px 5px 0 rgba(184,243,75,.16)}
+.btn.ghost{border-color:var(--line)}
+.note{font-family:ui-monospace,monospace;font-size:.78rem;letter-spacing:.01em}
+.stage{padding:16px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(145deg,rgba(184,243,75,.045),transparent 45%),rgba(10,16,13,.72);box-shadow:0 28px 90px #0005}
+.stage:after{content:"LIVE INTERFACE PREVIEW  •  INTERACTIVE";display:block;margin-top:12px;color:var(--muted);font:600 .65rem ui-monospace,monospace;letter-spacing:.13em}
+.themes{font-size:.78rem}
+.themes button{border-radius:3px;font-size:.78rem;padding:6px 10px}
+section{padding-top:96px}
+section h2{font-size:clamp(2.2rem,4.4vw,3.8rem);letter-spacing:-.065em;max-width:16ch}
+.product-intro{max-width:60ch;line-height:1.75}
+.product-panel,.feature-card,.dl .box,.faq details{border-radius:5px;background:linear-gradient(145deg,rgba(184,243,75,.035),transparent 60%),var(--surface)}
+.feature-card{position:relative;overflow:hidden;min-height:170px}
+.feature-card:after{content:"";position:absolute;right:14px;top:14px;width:24px;height:24px;border-top:1px solid var(--accent);border-right:1px solid var(--accent);opacity:.5}
+.feature-icon{border-radius:3px;font:700 .85rem ui-monospace,monospace}
+.step{border-top:2px solid var(--accent)}
+.dl .box{border-radius:5px}
+.os{font:700 .78rem ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+footer{font-family:ui-monospace,monospace;font-size:.75rem}
+@media(max-width:980px){.hero{grid-template-columns:1fr;min-height:auto;padding-bottom:70px}.hero:after{bottom:12px}}
+@media(prefers-reduced-motion:no-preference){.stage{animation:stageIn .8s both}@keyframes stageIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}}
+
 </style>
 </head>
 <body>
@@ -166,13 +203,13 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
   <header id="top" class="hero">
     <div class="fx" aria-hidden="true"><i style="--s:28px;--x:4%;--y:72%;--d:7s"></i><i style="--s:16px;--x:38%;--y:12%;--d:5s"></i><i style="--s:40px;--x:46%;--y:80%;--d:9s"></i><i style="--s:20px;--x:62%;--y:4%;--d:6s"></i><i style="--s:24px;--x:92%;--y:60%;--d:8s"></i><i style="--s:14px;--x:20%;--y:30%;--d:4.5s"></i></div>
     <div class="copy">
-    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span>Crafty Launcher</span></div><h1>One launcher. More ways to play.</h1>
-    <p class="lede">Crafty 3 brings Java Edition instances, standalone game clients, Modrinth modpacks and Minecraft news together in one lightweight Rust launcher.</p>
+    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span>Crafty Launcher</span></div><h1>Your worlds. Your clients. One control room.</h1>
+    <p class="lede">A command center for Minecraft Java, standalone clients and Modrinth modpacks. Build your setup, keep every instance in orbit, and launch from one lightweight Rust app.</p>
     <div class="cta">
       <a class="btn primary" id="dl-main" href="#download">Download Crafty</a>
       <a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher">View on GitHub</a>
     </div>
-    <p class="note">Version 3.0.0 · Windows x64 · Linux x86_64 (AppImage, RPM, DEB)</p>
+    <p class="note">CRAFTY 3.0.0  /  WINDOWS X64  /  LINUX X86_64</p>
     </div>
 
     <div class="stage">
@@ -239,7 +276,7 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
   <section id="getting-started">
     <h2>From download to launch</h2>
     <div class="steps">
-      <article class="step"><h3>Install or unpack</h3><p>On Windows, pick the installer or the portable build. On Linux, grab the AppImage, a .deb or .rpm, or the Flatpak.</p></article>
+      <article class="step"><h3>Install or unpack</h3><p>On Windows, pick the installer or portable build. On Linux, choose AppImage, DEB or RPM.</p></article>
       <article class="step"><h3>Create an instance</h3><p>Create a Java instance, install a OneClient modpack, or open Clients to prepare ClassiCube, Horizon or Cinnabar.</p></article>
       <article class="step"><h3>Configure and play</h3><p>Manage accounts, memory, Java and themes in Settings, then launch an instance or standalone client.</p></article>
     </div>
@@ -258,7 +295,7 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
   <section id="features">
     <h2>Crafty 3, at a glance</h2>
     <div class="feat">
-      <div><h3>Portable by design</h3><p>All your data lives in <code>crafty_data/</code> next to the exe. Copy the folder to another PC and keep playing.</p></div>
+      <div><h3>Portable by design</h3><p>Keep your launcher data in one predictable folder and move your setup with less fuss.</p></div>
       <div><h3>Java sorts itself out</h3><p>Crafty downloads the right Eclipse Temurin JRE (8, 16, 17 or 21) the first time you launch.</p></div>
       <div><h3>Many instances at once</h3><p>Create, manage and run several instances side by side.</p></div>
       <div><h3>Every loader</h3><p>Vanilla, Fabric, Quilt, Forge, NeoForge, OneClient and Horizon, plus <code>.mrpack</code> modpack installs.</p></div>
@@ -273,19 +310,17 @@ h1{max-width:12ch;font-size:clamp(2.4rem,4.7vw,4.7rem)}
     <h2>Get Crafty 3</h2>
     <h3 class="os" id="dl-windows">Windows</h3>
     <div class="dl">
-      <div class="box"><h3>Installer</h3><p>Per-user install with a Start Menu entry and an optional desktop shortcut. Uninstalling keeps your <code>crafty_data/</code> unless you choose to delete it.</p><a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get crafty-installer.exe</a></div>
+      <div class="box"><h3>Installer</h3><p>Per-user install with a Start Menu entry and an optional desktop shortcut. Uninstalling keeps your <code>crafty_data/</code> unless you choose to delete it.</p><a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/tag/v3.0.0">Get crafty-installer.exe</a></div>
       <div class="box"><h3>Portable</h3><p>A single executable with no installation. Run it from a USB stick or any folder you like.</p><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get crafty-windows-portable.exe</a></div>
     </div>
     <h3 class="os" id="dl-linux">Linux</h3>
     <div class="dl">
       <div class="box"><h3>AppImage</h3><p>Portable Linux build. No system-wide installation is needed; your <code>crafty_data/</code> folder is created beside the AppImage.</p><code class="cmd">chmod +x Crafty-Launcher-3.0.0-x86_64.AppImage
 ./Crafty-Launcher-3.0.0-x86_64.AppImage</code><a class="btn primary" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .AppImage</a></div>
-      <div class="box"><h3>Flatpak</h3><p>Sandboxed install that works on any distribution with Flatpak. Your data lives in <code>~/.var/app/io.github.whyfle.Crafty</code>.</p><code class="cmd">flatpak install --user ./Crafty-Launcher-*.flatpak
-flatpak run io.github.whyfle.Crafty</code><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .flatpak</a></div>
       <div class="box"><h3>Debian / Ubuntu</h3><p>Native package for apt-based distributions. Your data lives in <code>~/.local/share/crafty</code>.</p><code class="cmd">sudo apt install ./crafty-launcher_*_amd64.deb</code><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .deb</a></div>
       <div class="box"><h3>Fedora / RHEL · RPM</h3><p>Native package for Fedora and RHEL-family distributions. Your data lives in <code>~/.local/share/crafty</code>.</p><code class="cmd">sudo dnf install ./crafty-launcher-3.0.0-1.x86_64.rpm</code><a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher/releases/latest">Get the .rpm</a></div>
     </div>
-    <p class="note" style="margin-top:18px">Linux AppImage and RPM packages are built by the v3 release workflow. Set <code>CRAFTY_DATA_DIR</code> to keep your data somewhere else.</p>
+    <p class="note" style="margin-top:18px">Linux AppImage, DEB and RPM packages are built by the v3 release workflow. Set <code>CRAFTY_DATA_DIR</code> to keep your data somewhere else.</p>
   </section>
 
   <footer>
