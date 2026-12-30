@@ -70,7 +70,7 @@ for icon in assets/icons/*x*/"$APP.png"; do
 done
 
 # ---------------------------------------------------------------- Debian (.deb)
-if command -v dpkg-deb >/dev/null 2>&1; then
+if [[ "${SKIP_DEB:-0}" != "1" ]] && command -v dpkg-deb >/dev/null 2>&1; then
     echo "==> Building .deb"
     DEB_ROOT="$DIST/deb-root"
     rm -rf "$DEB_ROOT"
@@ -102,7 +102,8 @@ else
 fi
 
 # ------------------------------------------------------------------- RPM (.rpm)
-if command -v rpmbuild >/dev/null 2>&1; then
+if [[ "${SKIP_RPM:-0}" != "1" ]]; then
+    command -v rpmbuild >/dev/null 2>&1 || { echo "error: rpmbuild is required (Fedora: sudo dnf install rpm-build)" >&2; exit 1; }
     echo "==> Building .rpm"
     RPMBUILD="$DIST/rpmbuild"
     rm -rf "$RPMBUILD"
@@ -117,7 +118,6 @@ if command -v rpmbuild >/dev/null 2>&1; then
         "$RPMBUILD/SPECS/crafty-launcher.spec"
     find "$RPMBUILD/RPMS" -name '*.rpm' -exec cp -f {} "$OUT/" \;
 else
-    echo "warning: rpmbuild not found, skipping .rpm" >&2
 fi
 
 # -------------------------------------------------------------- AppImage (.AppImage)
@@ -125,7 +125,8 @@ if [[ "${SKIP_APPIMAGE:-0}" != "1" ]]; then
     echo "==> Building AppImage"
     APPDIR="$DIST/CraftyLauncher.AppDir"
     rm -rf "$APPDIR"
-    cp -a "$STAGE" "$APPDIR"
+    mkdir -p "$APPDIR"
+    cp -a "$STAGE/." "$APPDIR/"
 
     ln -sf "usr/bin/$APP" "$APPDIR/AppRun"
     cp "packaging/crafty-launcher.desktop" "$APPDIR/$APP.desktop"
@@ -143,6 +144,12 @@ if [[ "${SKIP_APPIMAGE:-0}" != "1" ]]; then
 
     APPIMAGE_EXTRACT_AND_RUN=1 ARCH="$APPIMAGE_ARCH" "$TOOL" --no-appstream \
         "$APPDIR" "$OUT/Crafty-Launcher-$VERSION-$APPIMAGE_ARCH.AppImage"
+    [[ -s "$OUT/Crafty-Launcher-$VERSION-$APPIMAGE_ARCH.AppImage" ]] || { echo "error: AppImage was not created" >&2; exit 1; }
+fi
+
+if [[ "${SKIP_RPM:-0}" != "1" ]] && ! compgen -G "$OUT/*.rpm" >/dev/null; then
+    echo "error: RPM package was not created" >&2
+    exit 1
 fi
 
 echo "==> Checksums"
