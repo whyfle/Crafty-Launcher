@@ -70,7 +70,9 @@ for icon in assets/icons/*x*/"$APP.png"; do
 done
 
 # ---------------------------------------------------------------- Debian (.deb)
-if [[ "${SKIP_DEB:-0}" != "1" ]] && command -v dpkg-deb >/dev/null 2>&1; then
+if [[ "${SKIP_DEB:-0}" == "1" ]]; then
+    echo "==> Skipping .deb (SKIP_DEB=1)"
+elif command -v dpkg-deb >/dev/null 2>&1; then
     echo "==> Building .deb"
     DEB_ROOT="$DIST/deb-root"
     rm -rf "$DEB_ROOT"
@@ -117,7 +119,6 @@ if [[ "${SKIP_RPM:-0}" != "1" ]]; then
         --define "_topdir $RPMBUILD" \
         "$RPMBUILD/SPECS/crafty-launcher.spec"
     find "$RPMBUILD/RPMS" -name '*.rpm' -exec cp -f {} "$OUT/" \;
-else
 fi
 
 # -------------------------------------------------------------- AppImage (.AppImage)
