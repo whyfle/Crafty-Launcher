@@ -16,6 +16,8 @@ pub enum ModLoader {
     Forge,
     NeoForge,
     EvilForge,
+    OneClient,
+    Horizon,
 }
 
 impl ModLoader {
@@ -26,7 +28,8 @@ impl ModLoader {
             ModLoader::Quilt,
             ModLoader::Forge,
             ModLoader::NeoForge,
-            ModLoader::EvilForge,
+            ModLoader::OneClient,
+            ModLoader::Horizon,
         ]
     }
 
@@ -38,6 +41,8 @@ impl ModLoader {
             ModLoader::Forge => "Forge",
             ModLoader::NeoForge => "NeoForge",
             ModLoader::EvilForge => "Evil Forge",
+            ModLoader::OneClient => "OneClient",
+            ModLoader::Horizon => "Horizon",
         }
     }
 
@@ -48,21 +53,53 @@ impl ModLoader {
             ModLoader::Quilt => Some("quilt"),
             ModLoader::Forge | ModLoader::EvilForge => Some("forge"),
             ModLoader::NeoForge => Some("neoforge"),
+            ModLoader::OneClient => Some("fabric"),
+            ModLoader::Horizon => None,
         }
     }
 
     pub fn supports_mods(&self) -> bool {
-        !matches!(self, ModLoader::Vanilla)
+        !matches!(self, ModLoader::Vanilla | ModLoader::Horizon)
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Instance {
     pub id: String,
     pub name: String,
     pub mc_version: String,
     pub loader: ModLoader,
     pub loader_version: Option<String>,
+    /// Custom instance icon stored inside the instance folder (file name only).
+    #[serde(default)]
+    pub icon: Option<String>,
+    /// Optional per-instance memory override in MB.
+    #[serde(default)]
+    pub ram_mb: Option<u32>,
+    /// Optional per-instance JVM arguments override.
+    #[serde(default)]
+    pub jvm_args: Option<String>,
+}
+
+impl Instance {
+    pub fn new(
+        id: String,
+        name: String,
+        mc_version: String,
+        loader: ModLoader,
+        loader_version: Option<String>,
+    ) -> Self {
+        Self {
+            id,
+            name,
+            mc_version,
+            loader,
+            loader_version,
+            icon: None,
+            ram_mb: None,
+            jvm_args: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -115,6 +152,9 @@ pub struct LauncherConfig {
     pub ms_account: Option<MicrosoftAccount>,
     pub instances: Vec<Instance>,
     pub engines: EngineConfig,
+    /// Keep the detached logs window permanently open.
+    #[serde(default)]
+    pub keep_logs_open: bool,
 }
 
 impl Default for LauncherConfig {
@@ -131,6 +171,7 @@ impl Default for LauncherConfig {
             ms_account: None,
             instances: Vec::new(),
             engines: EngineConfig::default(),
+            keep_logs_open: false,
         }
     }
 }

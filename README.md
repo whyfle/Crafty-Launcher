@@ -8,8 +8,11 @@
 
 ## What’s new in 2.1
 
-- Renamed the Games library to **Clients**.
-- Added direct installation of the **OneClient Modrinth modpack** as a normal Crafty instance. The separate OneClient launcher is not installed.
+- Added a detached **New Instance** window and a separate detached **Clients** window (with a **Horizon** version picker and automatic install/prepare), and moved **Accounts** into **Settings**.
+- Added **OneClient** as a loader choice that installs the OneClient Modrinth modpack automatically as a normal Crafty instance, with Minecraft versions filtered to those OneClient supports. The separate OneClient launcher is not installed.
+- Added Prism-style version filters, loader-version selection, and a dedicated **News** tab with a live Minecraft News & Blog feed and images fetched from Mojang’s launcher content.
+- Horizon is now a normal loader choice and Play-tab instance type: clicking Play launches `horizon-client` directly, skipping the Horizon launcher GUI and Microsoft sign-in. Horizon uses Crafty's offline username with upstream's account-free single-player mode (online servers and LAN hosting are disabled in that mode).
+- Added a **KDE Plasma** theme option that reads the desktop's current colors from `kdeglobals` without requiring Qt, with a Breeze-inspired fallback when no KDE color scheme is present.
 - Keeps Crafty’s automatic updater limited to Crafty Launcher itself.
 
 Crafty introduces the Clients section for ClassiCube, Horizon, and Cinnabar alongside the existing Java Edition launcher. It also installs the OneClient Modrinth modpack directly as a Crafty instance, without installing OneClient's separate launcher. External clients and modpacks retain their own update process. Crafty's automatic updater is exclusively for Crafty Launcher itself.
@@ -19,13 +22,13 @@ Crafty introduces the Clients section for ClassiCube, Horizon, and Cinnabar alon
 - **Portable & Self-Contained**: On Windows, stores all data (`crafty_data/`) next to `crafty.exe`; the Linux AppImage keeps `crafty_data/` next to the `.AppImage` — move it between PCs with zero setup.
 - **Auto-Install Java**: Automatically downloads and extracts the required Eclipse Temurin JRE (`8`, `16`, `17`, or `21`) on first launch. Linux `.tar.gz` JREs are extracted natively; no system Java required.
 - **Multi-Instance**: Create, manage, and launch multiple instances simultaneously.
-- **Clients**: Detect and launch ClassiCube, Horizon, and Cinnabar from a dedicated Clients tab. Install the OneClient Modrinth modpack directly as a Crafty instance; the separate OneClient launcher is not installed. External clients and modpacks retain their own data and update process. Crafty's automatic updater updates Crafty Launcher only.
+- **Clients**: Detect, install and launch ClassiCube, Horizon, and Cinnabar from the detached **Clients** window, including a Horizon version picker, automatic install/prepare, and direct `horizon-client` launch. External clients and modpacks retain their own data and update process. Crafty's automatic updater updates Crafty Launcher only.
 - **Loaders & Modpacks**:
-  - **Vanilla**, **Fabric**, **Quilt**, **Forge**, **NeoForge**, and **Evil Forge**
-  - Unified **+ New Instance** creator with **Modrinth Modpack** (`.mrpack`) installation
+  - **Vanilla**, **Fabric**, **Quilt**, **Forge**, **NeoForge**, **OneClient** (installs the OneClient Modrinth modpack automatically as a Crafty instance), and **Horizon** (launches the installed Rust Horizon client directly in offline single-player)
+  - Detached **+ New Instance** creator with Classic (c0.30), snapshot and classic version lists and **Modrinth Modpack** (`.mrpack`) installation
 - **Modrinth Integration**: Built-in Modrinth feed (Popular, Recently Updated, Newest), search, one-click mod & dependency installation, and one-click mod Enable/Disable toggling.
 - **Accounts**: Microsoft OAuth Device Code login + Offline mode.
-- **Themes & Custom CSS**: Built-in themes (**Crafty Dark**, **Midnight**, **Mocha**, **Light**) plus live **Custom CSS** (`crafty_data/theme.css`).
+- **Themes & Custom CSS**: Built-in themes (**Crafty Dark**, **Midnight**, **Mocha**, **Light**, **KDE Plasma**) plus live **Custom CSS** (`crafty_data/theme.css`).
 
 ## Download
 

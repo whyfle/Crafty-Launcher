@@ -2,7 +2,7 @@ use eframe::egui::{self, Color32, Rounding, Stroke, Visuals};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub const SAMPLE_THEME_CSS: &str = r#"/* Crafty Custom CSS Theme
  * Edit this file and click "Reload CSS" in Settings!
@@ -28,6 +28,7 @@ pub enum ThemeKind {
     Midnight,
     Mocha,
     Light,
+    KdePlasma,
     CustomCss,
 }
 
@@ -44,6 +45,7 @@ impl ThemeKind {
             ThemeKind::Midnight,
             ThemeKind::Mocha,
             ThemeKind::Light,
+            ThemeKind::KdePlasma,
             ThemeKind::CustomCss,
         ]
     }
@@ -54,6 +56,7 @@ impl ThemeKind {
             ThemeKind::Midnight => "Midnight",
             ThemeKind::Mocha => "Mocha",
             ThemeKind::Light => "Light",
+            ThemeKind::KdePlasma => "KDE Plasma",
             ThemeKind::CustomCss => "Custom CSS",
         }
     }
@@ -64,6 +67,9 @@ impl ThemeKind {
             ThemeKind::Midnight => Color32::from_rgb(76, 148, 255),
             ThemeKind::Mocha => Color32::from_rgb(235, 160, 82),
             ThemeKind::Light => Color32::from_rgb(28, 150, 92),
+            ThemeKind::KdePlasma => load_kde_plasma_colors()
+                .map(|colors| colors.accent)
+                .unwrap_or_else(|| KdePlasmaColors::fallback().accent),
             ThemeKind::CustomCss => Color32::from_rgb(168, 85, 247),
         }
     }
@@ -76,12 +82,18 @@ impl ThemeKind {
             }
         }
 
+        let kde = if *self == ThemeKind::KdePlasma {
+            Some(load_kde_plasma_colors().unwrap_or_else(KdePlasmaColors::fallback))
+        } else {
+            None
+        };
+        let accent = kde.map(|colors| colors.accent).unwrap_or_else(|| self.accent());
         let mut visuals = match self {
             ThemeKind::Light => Visuals::light(),
+            ThemeKind::KdePlasma if kde.is_some_and(|colors| colors.is_light()) => Visuals::light(),
             _ => Visuals::dark(),
         };
 
-        let accent = self.accent();
         visuals.selection.bg_fill = accent;
         visuals.selection.stroke = Stroke::new(1.0_f32, Color32::WHITE);
 
@@ -93,7 +105,9 @@ impl ThemeKind {
                 visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(28, 32, 38);
                 visuals.widgets.inactive.bg_fill = Color32::from_rgb(38, 43, 52);
                 visuals.widgets.hovered.bg_fill = Color32::from_rgb(48, 56, 68);
-                visuals.widgets.active.bg_fill = accent;
+                visuals.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(224, 230, 238));
+                visuals.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(240, 244, 250));
+                visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(214, 222, 232));
             }
             ThemeKind::Midnight => {
                 visuals.panel_fill = Color32::from_rgb(13, 17, 28);
@@ -102,7 +116,9 @@ impl ThemeKind {
                 visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(22, 29, 46);
                 visuals.widgets.inactive.bg_fill = Color32::from_rgb(30, 40, 62);
                 visuals.widgets.hovered.bg_fill = Color32::from_rgb(42, 56, 86);
-                visuals.widgets.active.bg_fill = accent;
+                visuals.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(224, 232, 246));
+                visuals.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(240, 246, 255));
+                visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(214, 224, 240));
             }
             ThemeKind::Mocha => {
                 visuals.panel_fill = Color32::from_rgb(28, 24, 22);
@@ -111,20 +127,270 @@ impl ThemeKind {
                 visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(40, 34, 31);
                 visuals.widgets.inactive.bg_fill = Color32::from_rgb(54, 46, 42);
                 visuals.widgets.hovered.bg_fill = Color32::from_rgb(70, 60, 54);
-                visuals.widgets.active.bg_fill = accent;
+                visuals.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(240, 230, 222));
+                visuals.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(250, 242, 236));
+                visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(232, 220, 210));
             }
             ThemeKind::Light => {
                 visuals.panel_fill = Color32::from_rgb(245, 247, 250);
                 visuals.window_fill = Color32::from_rgb(255, 255, 255);
                 visuals.extreme_bg_color = Color32::from_rgb(232, 236, 242);
-                visuals.widgets.active.bg_fill = accent;
+                visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(238, 242, 247);
+                visuals.widgets.inactive.bg_fill = Color32::from_rgb(226, 232, 240);
+                visuals.widgets.hovered.bg_fill = Color32::from_rgb(214, 224, 238);
+                visuals.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(26, 32, 44));
+                visuals.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(16, 20, 28));
+                visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(34, 40, 52));
+            }
+            ThemeKind::KdePlasma => {
+                let colors = kde.unwrap_or_else(KdePlasmaColors::fallback);
+                let border = mix_color(colors.window_bg, colors.window_fg, 0.22);
+                let hover = mix_color(colors.button_bg, colors.accent, 0.18);
+                visuals.override_text_color = Some(colors.window_fg);
+                visuals.hyperlink_color = colors.accent;
+                visuals.panel_fill = colors.window_bg;
+                visuals.window_fill = colors.window_bg;
+                visuals.extreme_bg_color = colors.view_bg;
+                visuals.faint_bg_color = colors.button_alt;
+                visuals.window_stroke = Stroke::new(1.0_f32, border);
+                visuals.widgets.noninteractive.bg_fill = colors.window_bg;
+                visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, border);
+                visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, colors.window_fg);
+                visuals.widgets.inactive.bg_fill = colors.button_bg;
+                visuals.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, colors.button_fg);
+                visuals.widgets.hovered.bg_fill = hover;
+                visuals.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, colors.window_fg);
+                visuals.widgets.active.bg_fill = colors.accent;
+                visuals.widgets.active.fg_stroke = Stroke::new(1.0_f32, colors.selection_fg);
+                visuals.selection.bg_fill = colors.accent;
+                visuals.selection.stroke = Stroke::new(1.0_f32, colors.selection_fg);
             }
             ThemeKind::CustomCss => {}
         }
 
+        // Use a hand pointer for all clickable widgets. Keep active/pressed
+        // surfaces as a readable accent tint rather than raw accent, because
+        // egui derives `strong_text_color()` from `widgets.active.fg_stroke`.
+        // Raw bright accents previously produced dark `.strong()` text on
+        // dark cards (KDE Breeze purple, Crafty green, Light green, etc.).
+        visuals.interact_cursor = Some(egui::CursorIcon::PointingHand);
+
+        let base_text = visuals
+            .override_text_color
+            .unwrap_or(visuals.widgets.noninteractive.fg_stroke.color);
+        let active_bg = active_tint_bg(visuals.widgets.inactive.bg_fill, accent, base_text);
+        visuals.widgets.active.bg_fill = active_bg;
+        visuals.widgets.active.weak_bg_fill = active_bg;
+        // `strong_text_color()` reads this value, so it must always be the
+        // theme's main text color, never a color derived from the accent.
+        visuals.widgets.active.fg_stroke = Stroke::new(1.0_f32, base_text);
+        visuals.widgets.active.bg_stroke =
+            Stroke::new(1.0_f32, mix_color(active_bg, accent, 0.65));
+        visuals.widgets.hovered.bg_stroke =
+            Stroke::new(1.0_f32, mix_color(visuals.widgets.hovered.bg_fill, accent, 0.55));
+        visuals.widgets.inactive.bg_stroke = Stroke::new(
+            1.0_f32,
+            mix_color(visuals.widgets.inactive.bg_fill, base_text, 0.16),
+        );
+        let selected_text = readable_text_color(accent);
+        visuals.selection.stroke = Stroke::new(1.0_f32, selected_text);
+
         ctx.set_visuals(visuals);
         accent
     }
+}
+
+#[derive(Debug, Clone, Copy)]
+struct KdePlasmaColors {
+    window_bg: Color32,
+    window_fg: Color32,
+    view_bg: Color32,
+    button_bg: Color32,
+    button_alt: Color32,
+    button_fg: Color32,
+    selection_fg: Color32,
+    accent: Color32,
+}
+
+impl KdePlasmaColors {
+    fn fallback() -> Self {
+        Self {
+            window_bg: Color32::from_rgb(49, 54, 59),
+            window_fg: Color32::from_rgb(252, 252, 252),
+            view_bg: Color32::from_rgb(35, 38, 41),
+            button_bg: Color32::from_rgb(53, 59, 64),
+            button_alt: Color32::from_rgb(61, 68, 74),
+            button_fg: Color32::from_rgb(252, 252, 252),
+            selection_fg: Color32::from_rgb(252, 252, 252),
+            accent: Color32::from_rgb(61, 174, 233),
+        }
+    }
+
+    fn is_light(self) -> bool {
+        let luminance = 0.2126 * self.window_bg.r() as f32
+            + 0.7152 * self.window_bg.g() as f32
+            + 0.0722 * self.window_bg.b() as f32;
+        luminance > 150.0
+    }
+}
+
+/// Pick a readable text/foreground color for the given background color.
+pub fn readable_text_color(bg: Color32) -> Color32 {
+    fn channel_linear(v: u8) -> f32 {
+        let c = v as f32 / 255.0;
+        if c <= 0.04045 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    }
+    let lum = 0.2126 * channel_linear(bg.r())
+        + 0.7152 * channel_linear(bg.g())
+        + 0.0722 * channel_linear(bg.b());
+    let white_contrast = 1.05 / (lum + 0.05);
+    let black_contrast = (lum + 0.05) / 0.05;
+    if white_contrast >= black_contrast {
+        Color32::from_rgb(250, 250, 252)
+    } else {
+        Color32::from_rgb(18, 20, 26)
+    }
+}
+
+/// Mix a small accent tint into a surface while keeping the theme's main text
+/// readable on top. Used for pressed/active widget surfaces.
+fn active_tint_bg(base_bg: Color32, accent: Color32, text: Color32) -> Color32 {
+    for t in [0.20_f32, 0.14, 0.09, 0.05, 0.0] {
+        let candidate = mix_color(base_bg, accent, t);
+        if contrast_ratio(candidate, text) >= 4.5 {
+            return candidate;
+        }
+    }
+    base_bg
+}
+
+/// WCAG relative contrast ratio between two opaque colors.
+pub fn contrast_ratio(a: Color32, b: Color32) -> f32 {
+    fn channel_linear(v: u8) -> f32 {
+        let c = v as f32 / 255.0;
+        if c <= 0.04045 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    }
+    let lum = |c: Color32| {
+        0.2126 * channel_linear(c.r())
+            + 0.7152 * channel_linear(c.g())
+            + 0.0722 * channel_linear(c.b())
+    };
+    let la = lum(a);
+    let lb = lum(b);
+    (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
+}
+
+fn mix_color(a: Color32, b: Color32, t: f32) -> Color32 {
+    let t = t.clamp(0.0, 1.0);
+    let mix = |x: u8, y: u8| -> u8 {
+        (x as f32 + (y as f32 - x as f32) * t).round().clamp(0.0, 255.0) as u8
+    };
+    Color32::from_rgb(
+        mix(a.r(), b.r()),
+        mix(a.g(), b.g()),
+        mix(a.b(), b.b()),
+    )
+}
+
+fn kde_config_path() -> Option<PathBuf> {
+    if let Some(config_home) = std::env::var_os("XDG_CONFIG_HOME") {
+        if !config_home.is_empty() {
+            return Some(PathBuf::from(config_home).join("kdeglobals"));
+        }
+    }
+    let home = std::env::var_os("HOME")?;
+    (!home.is_empty()).then(|| PathBuf::from(home).join(".config/kdeglobals"))
+}
+
+fn parse_kde_color(raw: &str) -> Option<Color32> {
+    let trimmed = raw.trim();
+    if trimmed.contains(',') {
+        let components: Vec<u8> = trimmed
+            .split(',')
+            .map(str::trim)
+            .filter_map(|part| part.parse::<u8>().ok())
+            .collect();
+        if components.len() >= 3 {
+            return Some(Color32::from_rgb(
+                components[0],
+                components[1],
+                components[2],
+            ));
+        }
+    }
+    parse_css_color(trimmed)
+}
+
+fn parse_kde_globals(text: &str) -> HashMap<(String, String), String> {
+    let mut values = HashMap::new();
+    let mut section = String::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') || line.starts_with(';') {
+            continue;
+        }
+        if let Some(name) = line.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')) {
+            section = name.trim().to_ascii_lowercase();
+            continue;
+        }
+        if let Some((key, value)) = line.split_once('=') {
+            if !section.is_empty() {
+                values.insert(
+                    (section.clone(), key.trim().to_ascii_lowercase()),
+                    value.trim().to_string(),
+                );
+            }
+        }
+    }
+    values
+}
+
+fn load_kde_plasma_colors() -> Option<KdePlasmaColors> {
+    let text = fs::read_to_string(kde_config_path()?).ok()?;
+    let values = parse_kde_globals(&text);
+    let get = |section: &str, key: &str| {
+        values
+            .get(&(section.to_string(), key.to_string()))
+            .and_then(|value| parse_kde_color(value))
+    };
+
+    let fallback = KdePlasmaColors::fallback();
+    let window_bg = get("colors:window", "backgroundnormal")?;
+    let window_fg = get("colors:window", "foregroundnormal").unwrap_or(fallback.window_fg);
+    let view_bg = get("colors:view", "backgroundnormal").unwrap_or(window_bg);
+    let button_bg = get("colors:button", "backgroundnormal")
+        .unwrap_or_else(|| mix_color(window_bg, window_fg, 0.08));
+    let button_alt = get("colors:button", "backgroundalternate")
+        .unwrap_or_else(|| mix_color(button_bg, window_fg, 0.08));
+    let button_fg = get("colors:button", "foregroundnormal").unwrap_or(window_fg);
+    let accent = get("colors:selection", "backgroundnormal")
+        .or_else(|| get("colors:window", "decorationfocus"))
+        .unwrap_or(fallback.accent);
+    let selection_fg = get("colors:selection", "foregroundnormal").unwrap_or(Color32::WHITE);
+
+    Some(KdePlasmaColors {
+        window_bg,
+        window_fg,
+        view_bg,
+        button_bg,
+        button_alt,
+        button_fg,
+        selection_fg,
+        accent,
+    })
+}
+
+/// Whether a readable KDE Plasma `kdeglobals` color scheme is available.
+pub fn kde_plasma_available() -> bool {
+    load_kde_plasma_colors().is_some()
 }
 
 #[derive(Debug, Default)]
@@ -308,9 +574,10 @@ fn apply_parsed_css(ctx: &egui::Context, parsed: &ParsedCssTheme) -> Color32 {
     };
 
     let accent = parsed.accent.unwrap_or_else(|| ThemeKind::CustomCss.accent());
+    let selected_text = readable_text_color(accent);
     visuals.selection.bg_fill = accent;
-    visuals.selection.stroke = Stroke::new(1.0_f32, Color32::WHITE);
-    visuals.widgets.active.bg_fill = accent;
+    visuals.selection.stroke = Stroke::new(1.0_f32, selected_text);
+    visuals.interact_cursor = Some(egui::CursorIcon::PointingHand);
 
     if let Some(c) = parsed.bg {
         visuals.panel_fill = c;
@@ -346,6 +613,16 @@ fn apply_parsed_css(ctx: &egui::Context, parsed: &ParsedCssTheme) -> Color32 {
         visuals.widgets.active.rounding = rounding;
     }
 
+    let base_text = visuals
+        .override_text_color
+        .unwrap_or(visuals.widgets.noninteractive.fg_stroke.color);
+    let active_bg = active_tint_bg(visuals.widgets.inactive.bg_fill, accent, base_text);
+    visuals.widgets.active.bg_fill = active_bg;
+    visuals.widgets.active.weak_bg_fill = active_bg;
+    visuals.widgets.active.fg_stroke = Stroke::new(1.0_f32, base_text);
+    visuals.widgets.active.bg_stroke =
+        Stroke::new(1.0_f32, mix_color(active_bg, accent, 0.65));
+
     ctx.set_visuals(visuals);
     accent
 }
@@ -361,6 +638,7 @@ mod tests {
     #[test]
     fn test_parse_css_colors() {
         assert_eq!(parse_css_color("#ff00aa"), Some(Color32::from_rgb(255, 0, 170)));
+        assert_eq!(parse_kde_color("49,54,59"), Some(Color32::from_rgb(49, 54, 59)));
         assert_eq!(parse_css_color("#0f8"), Some(Color32::from_rgb(0, 255, 136)));
         assert_eq!(
             parse_css_color("rgb(12, 34, 56)"),

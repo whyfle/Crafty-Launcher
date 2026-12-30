@@ -61,12 +61,16 @@ pub struct SearchResponse {
 #[derive(Debug, Clone, Deserialize)]
 pub struct SearchHit {
     pub project_id: String,
+    #[serde(default)]
+    pub slug: String,
     pub title: String,
     pub description: String,
     pub author: String,
     pub downloads: u64,
     #[serde(default)]
     pub categories: Vec<String>,
+    #[serde(default)]
+    pub icon_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -156,6 +160,37 @@ pub async fn search_projects(
         .await?;
 
     Ok(resp.hits)
+}
+
+
+/// Fetch the Minecraft versions supported by the official OneClient Modrinth
+/// modpack. OneClient 1.8.9 is distributed separately as the static Polyfrost
+/// MultiMC/Prism bundle, so it is always included.
+pub async fn fetch_oneclient_versions(client: &Client) -> Result<Vec<String>> {
+    let project: serde_json::Value = client
+        .get(format!("{MODRINTH_API}/project/oneclient-modpack"))
+        .header("User-Agent", "Crafty-Launcher")
+        .send()
+        .await
+        .context("Failed to query OneClient on Modrinth")?
+        .error_for_status()
+        .context("OneClient Modrinth project request failed")?
+        .json()
+        .await
+        .context("Could not parse OneClient Modrinth project")?;
+
+    let mut versions = vec!["1.8.9".to_string()];
+    if let Some(game_versions) = project.get("game_versions").and_then(|v| v.as_array()) {
+        for version in game_versions {
+            if let Some(version) = version.as_str() {
+                let version = version.trim();
+                if !version.is_empty() && !versions.iter().any(|v| v == version) {
+                    versions.push(version.to_string());
+                }
+            }
+        }
+    }
+    Ok(versions)
 }
 
 pub async fn get_compatible_version(
@@ -301,6 +336,7 @@ pub async fn install_modpack<FLog, FProg>(
     project_id: &str,
     custom_name: Option<&str>,
     existing_instances: &[Instance],
+    desired_mc_version: Option<&str>,
     mut on_log: FLog,
     mut on_progress: FProg,
 ) -> Result<Instance>
@@ -309,7 +345,8 @@ where
     FProg: FnMut(f32, String),
 {
     on_progress(0.05, "Fetching modpack version...".to_string());
-    let version = get_compatible_version(client, project_id, None, None).await?;
+    let version =
+        get_compatible_version(client, project_id, desired_mc_version, None).await?;
     let mrpack_file = version
         .files
         .iter()
@@ -369,13 +406,13 @@ where
     let inst_path = instance_dir(&inst_id);
     fs::create_dir_all(&inst_path)?;
 
-    let instance = Instance {
-        id: inst_id,
-        name: final_name,
+    let instance = Instance::new(
+        inst_id,
+        final_name,
         mc_version,
         loader,
         loader_version,
-    };
+    );
 
     on_progress(0.20, "Extracting modpack overrides...".to_string());
     for i in 0..archive.len() {

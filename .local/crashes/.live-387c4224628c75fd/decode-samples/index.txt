@@ -1,0 +1,1 @@
+rejected packet samples from session 0: 0 kept (0 bytes), 0 withheld as credential-bearing, 0 over the bounds

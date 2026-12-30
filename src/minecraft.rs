@@ -2,10 +2,10 @@ use anyhow::{anyhow, Context, Result};
 use futures::stream::{self, StreamExt};
 use md5::{Digest, Md5};
 use reqwest::Client;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::io::{BufRead, BufReader, Read};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 #[cfg(windows)]
@@ -25,7 +25,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use crate::config::{
-    assets_dir, data_dir, instance_dir, java_dir, libraries_dir, versions_dir, Instance, ModLoader,
+    assets_dir, data_dir, instance_dir, java_dir, libraries_dir, unique_instance_id, versions_dir,
+    Instance, ModLoader,
 };
 
 const MANIFEST_URL: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
@@ -77,24 +78,24 @@ pub struct VersionJson {
     pub minecraft_arguments: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JavaVersionRef {
     #[serde(rename = "majorVersion")]
     pub major_version: u32,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VersionDownloads {
     pub client: DownloadArtifact,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DownloadArtifact {
     pub url: String,
     pub size: Option<u64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AssetIndexRef {
     pub id: String,
     pub url: String,
@@ -111,7 +112,7 @@ pub struct AssetObject {
     pub size: u64,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Library {
     pub name: String,
     pub downloads: Option<LibraryDownloads>,
@@ -120,36 +121,54 @@ pub struct Library {
     pub natives: Option<HashMap<String, String>>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LibraryDownloads {
     pub artifact: Option<LibraryArtifact>,
     pub classifiers: Option<HashMap<String, LibraryArtifact>>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LibraryArtifact {
     pub path: Option<String>,
     pub url: String,
     pub size: Option<u64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Rule {
     pub action: String,
     pub os: Option<OsRule>,
     pub features: Option<serde_json::Value>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OsRule {
     pub name: Option<String>,
     pub arch: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Arguments {
     pub game: Option<Vec<serde_json::Value>>,
     pub jvm: Option<Vec<serde_json::Value>>,
+}
+
+/// Launch metadata for the official OneClient 1.8.9 MultiMC/Prism bundle.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct OneClientProfile {
+    #[serde(rename = "mainClass")]
+    pub main_class: String,
+    #[serde(rename = "javaMajor")]
+    pub java_major: u32,
+    #[serde(rename = "clientJar")]
+    pub client_jar: DownloadArtifact,
+    #[serde(rename = "assetIndex")]
+    pub asset_index: AssetIndexRef,
+    pub libraries: Vec<Library>,
+    #[serde(rename = "minecraftArguments")]
+    pub minecraft_arguments: String,
+    #[serde(rename = "jvmArgs", default)]
+    pub jvm_args: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -346,7 +365,7 @@ pub fn find_java(configured_path: &str) -> Option<PathBuf> {
         }
     }
 
-    for major in [21, 17, 16, 8] {
+    for major in [25, 21, 17, 16, 8] {
         let p = portable_java_exe(major);
         if p.is_file() {
             return Some(p);
@@ -687,6 +706,126 @@ async fn fetch_latest_neoforge_version(client: &Client, mc_version: &str) -> Res
         .ok_or_else(|| anyhow!("No NeoForge version found for Minecraft {mc_version}"))
 }
 
+/// How many compatible loader releases the New Instance dropdown offers.
+const MAX_LOADER_VERSION_CHOICES: usize = 10;
+
+/// Fetch the selectable loader versions for a Minecraft version.
+/// Returned newest-first, capped to the newest [`MAX_LOADER_VERSION_CHOICES`]
+/// compatible releases; an empty list means the loader has no specific
+/// version choice (Vanilla) or the version is not supported.
+pub async fn fetch_loader_versions(
+    client: &Client,
+    loader: ModLoader,
+    mc_version: &str,
+) -> Result<Vec<String>> {
+    if mc_version.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    match loader {
+        ModLoader::Vanilla
+        | ModLoader::EvilForge
+        | ModLoader::OneClient
+        | ModLoader::Horizon => Ok(Vec::new()),
+        ModLoader::Fabric => {
+            let url = format!("https://meta.fabricmc.net/v2/versions/loader/{mc_version}");
+            let resp = client
+                .get(&url)
+                .send()
+                .await
+                .context("Failed to query Fabric Meta API")?
+                .error_for_status()
+                .with_context(|| format!("Minecraft {mc_version} may not be supported by Fabric"))?;
+            let entries: Vec<FabricLoaderEntry> = resp.json().await?;
+            Ok(unique_in_order(entries.into_iter().map(|e| e.loader.version))
+                .into_iter()
+                .take(MAX_LOADER_VERSION_CHOICES)
+                .collect())
+        }
+        ModLoader::Quilt => {
+            let url = format!("https://meta.quiltmc.org/v3/versions/loader/{mc_version}");
+            let resp = client
+                .get(&url)
+                .send()
+                .await
+                .context("Failed to query Quilt Meta API")?
+                .error_for_status()
+                .with_context(|| format!("Minecraft {mc_version} may not be supported by Quilt"))?;
+            let entries: Vec<FabricLoaderEntry> = resp.json().await?;
+            Ok(unique_in_order(entries.into_iter().map(|e| e.loader.version))
+                .into_iter()
+                .take(MAX_LOADER_VERSION_CHOICES)
+                .collect())
+        }
+        ModLoader::Forge => {
+            let xml = client
+                .get("https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml")
+                .send()
+                .await
+                .context("Failed to query Forge version metadata")?
+                .error_for_status()?
+                .text()
+                .await?;
+            let prefix = format!("{mc_version}-");
+            let versions: Vec<String> = parse_maven_versions(&xml)
+                .into_iter()
+                .filter_map(|v| v.strip_prefix(&prefix).map(str::to_string))
+                .collect();
+            Ok(unique_in_order(versions.into_iter())
+                .into_iter()
+                .take(MAX_LOADER_VERSION_CHOICES)
+                .collect())
+        }
+        ModLoader::NeoForge => {
+            let prefix = mc_version
+                .strip_prefix("1.")
+                .ok_or_else(|| anyhow!("Unsupported MC version format for NeoForge: {mc_version}"))?;
+            let prefix_dot = format!("{prefix}.");
+            let list: NeoForgeVersions = client
+                .get("https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge")
+                .send()
+                .await?
+                .error_for_status()?
+                .json()
+                .await?;
+            let versions: Vec<String> = list
+                .versions
+                .into_iter()
+                .filter(|v| v.starts_with(&prefix_dot))
+                .collect();
+            Ok(unique_in_order(versions.into_iter())
+                .into_iter()
+                .take(MAX_LOADER_VERSION_CHOICES)
+                .collect())
+        }
+    }
+}
+
+fn unique_in_order(iter: impl Iterator<Item = String>) -> Vec<String> {
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    for item in iter {
+        if !item.trim().is_empty() && seen.insert(item.clone()) {
+            out.push(item);
+        }
+    }
+    out
+}
+
+fn parse_maven_versions(xml: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = xml;
+    while let Some(start) = rest.find("<version>") {
+        rest = &rest[start + "<version>".len()..];
+        if let Some(end) = rest.find("</version>") {
+            out.push(rest[..end].trim().to_string());
+            rest = &rest[end + "</version>".len()..];
+        } else {
+            break;
+        }
+    }
+    out
+}
+
 async fn download_file_if_needed(
     client: &Client,
     url: &str,
@@ -977,6 +1116,364 @@ fn extract_natives(jar_path: &Path, natives_dir: &Path) -> Result<()> {
     Ok(())
 }
 
+const ONECLIENT_BUNDLE_URL: &str =
+    "https://data-v2.polyfrost.org/oneclient/bundles/generated/oneclient-1.8.9-ornithe-multimc.zip";
+
+fn safe_relative_join(base: &Path, rel: &str) -> Result<PathBuf> {
+    let mut out = base.to_path_buf();
+    for comp in Path::new(rel).components() {
+        match comp {
+            std::path::Component::Normal(part) => out.push(part),
+            std::path::Component::CurDir => {}
+            _ => return Err(anyhow!("Unsafe path in OneClient bundle: {rel}")),
+        }
+    }
+    Ok(out)
+}
+
+fn json_string_list(value: Option<&serde_json::Value>) -> Vec<String> {
+    let Some(items) = value.and_then(|v| v.as_array()) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for item in items {
+        match item {
+            serde_json::Value::String(s) => out.push(s.clone()),
+            serde_json::Value::Object(obj) => {
+                let rules: Option<Vec<Rule>> = obj
+                    .get("rules")
+                    .and_then(|r| serde_json::from_value(r.clone()).ok());
+                if !rules_allow(&rules) {
+                    continue;
+                }
+                if let Some(v) = obj.get("value") {
+                    if let Some(s) = v.as_str() {
+                        out.push(s.to_string());
+                    } else if let Some(arr) = v.as_array() {
+                        for x in arr {
+                            if let Some(s) = x.as_str() {
+                                out.push(s.to_string());
+                            }
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Download the official OneClient 1.8.9 MultiMC/Prism `.zip` bundle directly
+/// from Polyfrost and install it as a normal Crafty instance.
+pub async fn install_oneclient<FLog, FProg>(
+    client: &Client,
+    custom_name: Option<&str>,
+    existing_instances: &[Instance],
+    desired_mc_version: &str,
+    mut on_log: FLog,
+    mut on_progress: FProg,
+) -> Result<Instance>
+where
+    FLog: FnMut(String),
+    FProg: FnMut(f32, String),
+{
+    let desired_mc_version = desired_mc_version.trim();
+    if !desired_mc_version.is_empty() && desired_mc_version != "1.8.9" {
+        on_progress(0.03, format!("Fetching OneClient {desired_mc_version} modpack..."));
+        on_log(format!(
+            "Installing OneClient for Minecraft {desired_mc_version} from Polyfrost's official Modrinth modpack..."
+        ));
+        let default_name = format!("OneClient {desired_mc_version}");
+        let name = custom_name
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+            .unwrap_or(default_name.as_str());
+        let mut instance = crate::modrinth::install_modpack(
+            client,
+            "oneclient-modpack",
+            Some(name),
+            existing_instances,
+            Some(desired_mc_version),
+            &mut on_log,
+            &mut on_progress,
+        )
+        .await
+        .with_context(|| {
+            format!(
+                "Could not install the official OneClient modpack for Minecraft {desired_mc_version}"
+            )
+        })?;
+        // Keep OneClient as the user-visible loader. Without a static
+        // oneclient-profile.json, the launcher uses the Fabric profile that the
+        // Modrinth modpack pins for this version.
+        instance.loader = ModLoader::OneClient;
+        on_log(format!(
+            "Installed OneClient '{}' (Minecraft {}, Fabric loader {}).",
+            instance.name,
+            instance.mc_version,
+            instance.loader_version.as_deref().unwrap_or("latest")
+        ));
+        on_progress(1.0, "OneClient installed!".to_string());
+        return Ok(instance);
+    }
+
+    on_progress(0.02, "Downloading OneClient 1.8.9 bundle...".to_string());
+    on_log(format!(
+        "Downloading the official OneClient 1.8.9 MultiMC/Prism bundle from Polyfrost..."
+    ));
+
+    let tmp_path = data_dir().join("oneclient-bundle.zip");
+    if let Some(parent) = tmp_path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let resp = client
+        .get(ONECLIENT_BUNDLE_URL)
+        .send()
+        .await
+        .context("Failed to download OneClient bundle")?
+        .error_for_status()
+        .context("OneClient bundle download returned an error")?;
+    let total = resp.content_length().unwrap_or(0);
+    let mut file = fs::File::create(&tmp_path)?;
+    let mut downloaded: u64 = 0;
+    let mut stream = resp.bytes_stream();
+    while let Some(chunk) = stream.next().await {
+        let chunk = chunk.context("Failed while reading OneClient bundle")?;
+        file.write_all(&chunk)?;
+        downloaded += chunk.len() as u64;
+        if total > 0 {
+            let frac = 0.02 + 0.33 * (downloaded as f32 / total as f32);
+            on_progress(
+                frac,
+                format!(
+                    "Downloading OneClient 1.8.9 ({:.1}/{:.1} MB)...",
+                    downloaded as f64 / 1_048_576.0,
+                    total as f64 / 1_048_576.0
+                ),
+            );
+        }
+    }
+    file.flush()?;
+    drop(file);
+    on_log(format!(
+        "Downloaded OneClient bundle ({:.1} MB).",
+        downloaded as f64 / 1_048_576.0
+    ));
+
+    // First pass: read the MultiMC metadata files (small, stored uncompressed).
+    let mut archive =
+        zip::ZipArchive::new(fs::File::open(&tmp_path)?).context("Invalid OneClient bundle")?;
+    let mut cfg_name: Option<String> = None;
+    let mut mmc_pack: Option<serde_json::Value> = None;
+    let mut patches: Vec<(String, serde_json::Value)> = Vec::new();
+    for i in 0..archive.len() {
+        let mut entry = archive.by_index(i)?;
+        let name = entry.name().to_string();
+        if name == "instance.cfg" {
+            let mut raw = String::new();
+            entry.read_to_string(&mut raw)?;
+            for line in raw.lines() {
+                if let Some(v) = line.trim().strip_prefix("name=") {
+                    if !v.trim().is_empty() {
+                        cfg_name = Some(v.trim().to_string());
+                    }
+                }
+            }
+        } else if name == "mmc-pack.json" {
+            let mut raw = String::new();
+            entry.read_to_string(&mut raw)?;
+            mmc_pack = Some(serde_json::from_str(&raw).context("Invalid mmc-pack.json")?);
+        } else if name.starts_with("patches/") && name.ends_with(".json") {
+            let mut raw = String::new();
+            entry.read_to_string(&mut raw)?;
+            if let Ok(value) = serde_json::from_str::<serde_json::Value>(&raw) {
+                patches.push((name, value));
+            }
+        }
+    }
+
+    let final_name = custom_name
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .or(cfg_name)
+        .unwrap_or_else(|| "OneClient 1.8.9".to_string());
+    let inst_id = unique_instance_id(&final_name, existing_instances);
+    let inst_path = instance_dir(&inst_id);
+    if inst_path.exists() {
+        let _ = fs::remove_dir_all(&inst_path);
+    }
+    fs::create_dir_all(&inst_path)?;
+
+    // Second pass: extract `.minecraft/*` into the Crafty instance folder.
+    let archive_len = archive.len().max(1);
+    let mut extracted = 0usize;
+    for i in 0..archive.len() {
+        let mut entry = archive.by_index(i)?;
+        if entry.is_dir() {
+            continue;
+        }
+        let name = entry.name().to_string();
+        let Some(rel) = name.strip_prefix(".minecraft/") else {
+            continue;
+        };
+        if rel.is_empty() {
+            continue;
+        }
+        let dest = safe_relative_join(&inst_path, rel)?;
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let mut out = fs::File::create(&dest)?;
+        std::io::copy(&mut entry, &mut out)?;
+        extracted += 1;
+        if extracted % 10 == 0 {
+            on_progress(
+                0.35 + 0.30 * (i as f32 / archive_len as f32),
+                format!("Extracting OneClient files... ({extracted})"),
+            );
+        }
+    }
+    drop(archive);
+    on_log(format!(
+        "Extracted {extracted} OneClient game/mod files into the instance."
+    ));
+
+    on_progress(0.68, "Building OneClient launch profile...".to_string());
+    let base_patch = patches
+        .iter()
+        .find(|(name, _)| name.ends_with("net.minecraft.json"))
+        .map(|(_, value)| value.clone())
+        .ok_or_else(|| anyhow!("OneClient bundle is missing patches/net.minecraft.json"))?;
+
+    let mc_version = base_patch
+        .get("version")
+        .and_then(|v| v.as_str())
+        .unwrap_or("1.8.9")
+        .to_string();
+    let java_major = base_patch
+        .get("compatibleJavaMajors")
+        .and_then(|v| v.as_array())
+        .and_then(|arr| arr.first())
+        .and_then(|v| v.as_u64())
+        .unwrap_or(25) as u32;
+    let client_jar: DownloadArtifact = serde_json::from_value(
+        base_patch
+            .pointer("/mainJar/downloads/artifact")
+            .cloned()
+            .ok_or_else(|| anyhow!("OneClient base patch missing mainJar download"))?,
+    )?;
+    let asset_index: AssetIndexRef = serde_json::from_value(
+        base_patch
+            .get("assetIndex")
+            .cloned()
+            .ok_or_else(|| anyhow!("OneClient base patch missing assetIndex"))?,
+    )?;
+    let base_libraries: Vec<Library> = base_patch
+        .get("libraries")
+        .cloned()
+        .map(serde_json::from_value)
+        .transpose()?
+        .unwrap_or_default();
+    let minecraft_arguments = base_patch
+        .get("minecraftArguments")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+
+    let mut extra_libraries: Vec<Library> = Vec::new();
+    for (name, patch) in &patches {
+        if name.ends_with("net.minecraft.json") {
+            continue;
+        }
+        if let Some(libs) = patch.get("libraries").and_then(|v| v.as_array()) {
+            for lib in libs {
+                if let Ok(parsed) = serde_json::from_value::<Library>(lib.clone()) {
+                    extra_libraries.push(parsed);
+                }
+            }
+        }
+    }
+
+    let loader_version = mmc_pack
+        .as_ref()
+        .and_then(|pack| pack.get("components"))
+        .and_then(|c| c.as_array())
+        .and_then(|components| {
+            components.iter().find(|c| {
+                c.get("uid").and_then(|u| u.as_str()) == Some("net.fabricmc.fabric-loader")
+            })
+        })
+        .and_then(|c| c.get("version"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("0.20.1")
+        .to_string();
+
+    on_log(format!(
+        "Resolving Ornithe Fabric Loader {loader_version} profile for Minecraft {mc_version}..."
+    ));
+    let loader_url = format!(
+        "https://meta.ornithemc.net/v3/versions/gen2/fabric-loader/{mc_version}/{loader_version}/profile/json"
+    );
+    let loader_profile: LoaderProfileJson = client
+        .get(&loader_url)
+        .send()
+        .await
+        .context("Failed to fetch Ornithe Fabric Loader profile")?
+        .error_for_status()
+        .context("Ornithe Fabric Loader profile request failed")?
+        .json()
+        .await
+        .context("Invalid Ornithe Fabric Loader profile")?;
+
+    let mut jvm_args: Vec<String> = json_string_list(base_patch.get("+jvmArgs"));
+    if let Some(args) = &loader_profile.arguments {
+        if let Some(jvm) = &args.jvm {
+            for s in json_string_list(Some(&serde_json::Value::Array(jvm.clone()))) {
+                jvm_args.push(s);
+            }
+        }
+    }
+    jvm_args.push("-Djava.library.path=${natives_directory}".to_string());
+    let mut seen_args = HashSet::new();
+    jvm_args.retain(|a| seen_args.insert(a.clone()));
+
+    let mut libraries: Vec<Library> = Vec::new();
+    libraries.extend(extra_libraries);
+    libraries.extend(loader_profile.libraries);
+    libraries.extend(base_libraries);
+
+    let profile = OneClientProfile {
+        main_class: loader_profile.main_class,
+        java_major,
+        client_jar,
+        asset_index,
+        libraries,
+        minecraft_arguments,
+        jvm_args,
+    };
+    fs::write(
+        inst_path.join("oneclient-profile.json"),
+        serde_json::to_string_pretty(&profile)?,
+    )?;
+    let _ = fs::remove_file(&tmp_path);
+
+    let instance = Instance::new(
+        inst_id,
+        final_name,
+        mc_version,
+        ModLoader::OneClient,
+        Some(format!("Ornithe / Fabric Loader {loader_version}")),
+    );
+    on_log(format!(
+        "Installed OneClient '{}' (Minecraft 1.8.9, Java {java_major}).",
+        instance.name
+    ));
+    on_progress(1.0, "OneClient installed!".to_string());
+    Ok(instance)
+}
+
 pub async fn prepare_and_launch<FLog, FProg>(
     client: &Client,
     instance: &Instance,
@@ -995,7 +1492,44 @@ where
 
     let ver_dir = versions_dir().join(&instance.mc_version);
     let ver_json_path = ver_dir.join(format!("{}.json", instance.mc_version));
-    let version_json: VersionJson = if ver_json_path.is_file() {
+    let oneclient_profile: Option<OneClientProfile> = if instance.loader == ModLoader::OneClient {
+        let profile_path = instance_dir(&instance.id).join("oneclient-profile.json");
+        if profile_path.is_file() {
+            Some(
+                serde_json::from_str(&fs::read_to_string(&profile_path)?)
+                    .context("Invalid OneClient launch profile")?,
+            )
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+    let version_json: VersionJson = if let Some(profile) = &oneclient_profile {
+        VersionJson {
+            main_class: profile.main_class.clone(),
+            java_version: Some(JavaVersionRef {
+                major_version: profile.java_major,
+            }),
+            downloads: Some(VersionDownloads {
+                client: profile.client_jar.clone(),
+            }),
+            asset_index: Some(profile.asset_index.clone()),
+            libraries: Vec::new(),
+            arguments: Some(Arguments {
+                game: None,
+                jvm: Some(
+                    profile
+                        .jvm_args
+                        .iter()
+                        .cloned()
+                        .map(serde_json::Value::String)
+                        .collect(),
+                ),
+            }),
+            minecraft_arguments: Some(profile.minecraft_arguments.clone()),
+        }
+    } else if ver_json_path.is_file() {
         serde_json::from_str(&fs::read_to_string(&ver_json_path)?)?
     } else {
         let manifest = fetch_version_manifest(client).await?;
@@ -1039,8 +1573,25 @@ where
     let mut extra_jvm_args: Vec<serde_json::Value> = Vec::new();
 
     match instance.loader {
+        ModLoader::Horizon => {
+            return Err(anyhow!(
+                "Horizon instances are launched through the Horizon client, not the Java runtime."
+            ));
+        }
         ModLoader::Vanilla => {}
-        ModLoader::Fabric => {
+        ModLoader::OneClient if oneclient_profile.is_some() => {
+            let profile = oneclient_profile.as_ref().unwrap();
+            main_class = profile.main_class.clone();
+            all_libraries.extend(profile.libraries.clone());
+            on_log(format!(
+                "Using OneClient 1.8.9 profile ({})",
+                instance
+                    .loader_version
+                    .as_deref()
+                    .unwrap_or("Ornithe / Fabric")
+            ));
+        }
+        ModLoader::Fabric | ModLoader::OneClient => {
             let loader_ver = match &instance.loader_version {
                 Some(v) if !v.is_empty() => v.clone(),
                 _ => fetch_latest_fabric_loader(client, &instance.mc_version).await?,
@@ -1353,6 +1904,7 @@ where
     vars.insert("auth_access_token", auth.access_token.clone());
     vars.insert("clientid", "0".to_string());
     vars.insert("auth_xuid", "0".to_string());
+    vars.insert("user_properties", "{}".to_string());
     vars.insert("user_type", auth.user_type.clone());
     vars.insert("version_type", "release".to_string());
     vars.insert("natives_directory", natives_dir.to_string_lossy().to_string());
@@ -1395,9 +1947,12 @@ where
         if let Some(game) = &args.game {
             collect_args(game, &mut game_args, &replace_vars);
         }
-    } else if let Some(legacy_args) = &version_json.minecraft_arguments {
-        for tok in legacy_args.split_whitespace() {
-            game_args.push(replace_vars(tok));
+    }
+    if game_args.is_empty() {
+        if let Some(legacy_args) = &version_json.minecraft_arguments {
+            for tok in legacy_args.split_whitespace() {
+                game_args.push(replace_vars(tok));
+            }
         }
     }
     collect_args(&extra_game_args, &mut game_args, &replace_vars);
@@ -1413,6 +1968,9 @@ where
 
     let mut launch_cmd = Command::new(&java_bin);
     apply_no_window(&mut launch_cmd);
+    if instance.loader == ModLoader::OneClient {
+        launch_cmd.env("__GL_THREADED_OPTIMIZATIONS", "0");
+    }
     let mut child = launch_cmd
         .current_dir(&game_dir)
         .args(&jvm_args)
@@ -1506,6 +2064,15 @@ mod tests {
     #[test]
     fn test_offline_uuid_notch() {
         assert_eq!(offline_uuid("Notch"), "b50ad385-829d-3141-a216-7e7d7539ba7f");
+    }
+
+    #[test]
+    fn test_parse_maven_versions() {
+        let xml = "<metadata><versioning><versions><version>1.20.1-47.3.0</version><version>1.21.1-52.0.1</version></versions></versioning></metadata>";
+        assert_eq!(
+            parse_maven_versions(xml),
+            vec!["1.20.1-47.3.0", "1.21.1-52.0.1"]
+        );
     }
 
     #[test]

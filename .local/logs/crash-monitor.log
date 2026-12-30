@@ -1,0 +1,2 @@
+CRASH_MONITOR_SESSION_START session=118863f2d69a2871 parent=76322 timestamp_ms=1798289324393
+2026-12-26T12:48:46.422786Z  INFO main crash_monitor::run: client ended: Clean (exit code None)
