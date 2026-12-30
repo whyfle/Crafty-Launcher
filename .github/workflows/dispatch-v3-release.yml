@@ -1,0 +1,31 @@
+name: Start Crafty Launcher v3 release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to build and publish
+        required: true
+        default: v3.0.0
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch:
+    name: Start the full v3 release pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch the full release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          gh api \
+            --method POST \
+            -H "Accept: application/vnd.github+json" \
+            "/repos/$REPOSITORY/actions/workflows/release-linux.yml/dispatches" \
+            -f ref=main \
+            -f inputs[release_tag]="$RELEASE_TAG"
