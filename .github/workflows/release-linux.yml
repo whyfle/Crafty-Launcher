@@ -85,8 +85,8 @@ jobs:
 
       - name: Install Rust SDK extension
         run: |
-          flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          flatpak install --system --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//25.08
+          sudo flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install --system --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//25.08
 
       - name: Build Flatpak bundle
         run: |
