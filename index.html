@@ -318,6 +318,97 @@ footer{border-top:1px solid rgba(255,255,255,.1);font-family:"DM Sans",sans-seri
 }
 @media(prefers-reduced-motion:reduce){.btn,.nav-links a{transition:none}}
 
+
+/* Crafty × HyperUIX direction: black canvas, orange signal, real app surfaces */
+:root{--accent:#f05a16;--on-accent:#130904}
+body{background:#050505;color:#f2f2f2}
+body::before{background:none}
+.wrap{max-width:1480px;padding:0 clamp(22px,3vw,48px)}
+.site-nav{height:74px;border:0;position:relative;z-index:5}
+.site-nav .brand{color:#f05a16;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.site-nav .brand svg{color:#f05a16}
+.nav-links a{color:#c3c3c3}
+.nav-cta{background:#f05a16;color:#0b0b0b;border-radius:2px}
+.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);padding:clamp(110px,15vh,190px) 0 0;min-height:0;overflow:visible}
+.hero:before{content:"";position:absolute;z-index:-1;pointer-events:none;right:-3vw;top:-75px;width:min(58vw,790px);height:790px;opacity:.42;background-image:radial-gradient(circle,rgba(210,210,210,.7) 1px,transparent 1.7px);background-size:6px 6px;mask-image:radial-gradient(ellipse at 60% 36%,#000 0%,rgba(0,0,0,.8) 34%,transparent 72%);-webkit-mask-image:radial-gradient(ellipse at 60% 36%,#000 0%,rgba(0,0,0,.8) 34%,transparent 72%)}
+.hero:after{display:none}
+.copy{align-items:flex-start;text-align:left;width:min(100%,760px);z-index:2}
+.copy:before{color:#f05a16;letter-spacing:.16em;margin-bottom:26px}
+.hero-brand{display:none}
+h1{font-family:"DM Sans",Arial,sans-serif;font-weight:500;letter-spacing:-.055em;font-size:clamp(3.3rem,6.6vw,6.5rem);line-height:1.04;max-width:12ch;text-align:left;margin:0 0 28px}
+h1 em{font-style:normal;color:#f05a16}
+.lede{margin:0 0 26px;max-width:58ch;text-align:left;color:#aaa;font-size:.98rem;line-height:1.7}
+.cta{justify-content:flex-start}
+.btn{border-radius:2px}
+.btn.primary{background:#f05a16;color:#0b0b0b}
+.btn.ghost{border-color:#666;color:#eee}
+.note{color:#777}
+.stage{position:relative;z-index:2;max-width:1240px;width:100%;margin:clamp(85px,10vw,145px) auto 0;padding:0;background:transparent;border:0;box-shadow:none}
+.stage:before,.stage:after{display:none}
+.stage>.themes{display:none}
+#app{display:none!important}
+.live-shot{position:relative;width:100%;min-height:660px;margin:0 auto 0;color:#d9d4e5;font:500 13px/1.45 "DM Sans",system-ui,sans-serif}
+.shot-window{position:absolute;background:#211f30;border:1px solid #494456;border-radius:6px;box-shadow:0 24px 70px rgba(0,0,0,.58);overflow:hidden}
+.shot-main{left:0;top:0;width:64%;height:500px;z-index:1}
+.shot-title{height:32px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:#211f30;border-bottom:1px solid #393648;color:#c9c4d5;font-size:11px}
+.shot-title small{font-size:10px;color:#b4aec2}
+.shot-toolbar{height:49px;display:flex;align-items:center;gap:20px;padding:0 16px;border-bottom:1px solid #484456;color:#c8c3d4}
+.shot-toolbar b{font-size:17px;color:#eee9f8}.shot-active,.shot-pill,.shot-tabs b{background:#39334d;border-radius:7px;padding:6px 10px;color:#e6d9ff}
+.shot-toolbar i{flex:1}
+.shot-pill{border:1px solid #64577c;font-size:11px}
+.shot-heading{display:flex;align-items:center;justify-content:space-between;padding:18px 12px;font-size:19px}
+.shot-heading span,.shot-create{background:#c59af5;color:#20162d;padding:8px 13px;border-radius:8px;font-size:12px}
+.shot-empty{padding:22px 12px;color:#c4bfd0}
+.shot-status{position:absolute;bottom:0;left:0;right:0;height:37px;border-top:1px solid #494456;padding:8px 12px;color:#bdb7cb;font-size:11px}
+.shot-status span{float:right;background:#4a455b;padding:4px 8px;border-radius:7px;margin-top:-3px}
+.shot-settings{right:1%;top:0;width:39%;height:340px;z-index:3;padding-bottom:15px}
+.shot-tabs{display:flex;gap:8px;padding:14px 12px 9px;border-bottom:1px solid #484456}
+.shot-tabs b{font-weight:500;font-size:11px}.shot-tabs .selected{background:#c59af5;color:#21172d}
+.shot-window h4{font-size:16px;font-weight:500;margin:13px 12px 8px}
+.shot-window p{margin:10px 12px;color:#c9c4d5;font-size:12px}
+.shot-settings label{display:block;border-top:1px solid #494456;padding:9px 12px;color:#c9c4d5;font-size:12px}
+.shot-settings label span,.shot-input{display:inline-block;background:#292638;border:1px solid #635d70;border-radius:3px;padding:3px 8px;min-width:130px;color:#eee}
+.shot-new{right:0;top:365px;width:56%;height:285px;z-index:4;padding-bottom:10px}
+.shot-new p{font-size:11px;margin:8px 12px}
+.shot-new .shot-tabs{padding-top:10px}
+.shot-new .shot-input{min-width:75px}
+.shot-slider{display:inline-block;width:90px;height:5px;border-radius:8px;background:#a98ad8;vertical-align:middle}
+.shot-create{display:inline-block;margin:7px 12px}
+.shot-logs{left:18%;top:430px;width:39%;height:190px;z-index:2;padding:0 0 10px}
+.shot-logs h4{font-size:18px;margin:16px 12px}
+.shot-logs p{border-top:1px solid #494456;padding-top:12px;color:#bdb7cb}
+section{padding-top:clamp(110px,14vw,175px)}
+section h2{font-family:"DM Sans",Arial,sans-serif;font-weight:500;letter-spacing:-.045em;text-align:left;margin:0 0 22px}
+.product-intro{text-align:left;margin:0 0 42px;color:#aaa}
+.product-panel{background:#090909;border:1px solid #292929;border-radius:2px}
+.feature-card{border-color:#292929}
+.feature-icon{background:rgba(240,90,22,.12);color:#f05a16;border-radius:2px}
+.step{border-color:#292929}
+.dl .box{background:#090909;border:1px solid #292929;border-radius:2px}
+.faq details{border-color:#292929}
+footer{border-color:#292929}
+@media(max-width:760px){
+ .nav-links{display:none}
+ .hero{padding-top:90px}
+ .hero:before{right:-100px;top:-30px;width:95vw;height:540px;opacity:.24}
+ h1{font-size:clamp(3rem,13vw,4.7rem)}
+ .stage{margin-top:70px}
+ .live-shot{min-height:430px;transform-origin:top left}
+ .shot-main{width:75%;height:330px}
+ .shot-toolbar{gap:9px;padding:0 8px;font-size:10px}
+ .shot-toolbar b{font-size:13px}
+ .shot-settings{width:47%;height:245px;right:0}
+ .shot-settings .shot-tabs{gap:3px;padding:8px 5px}
+ .shot-settings label{font-size:9px;padding:5px}
+ .shot-new{top:265px;width:68%;height:200px}
+ .shot-new p{font-size:8px;margin:5px 7px}
+ .shot-new .shot-tabs{gap:4px;padding:7px}
+ .shot-new .shot-tabs b{font-size:8px;padding:4px}
+ .shot-logs{left:3%;top:300px;width:48%;height:125px}
+ .shot-logs h4{font-size:13px;margin:7px}
+ .shot-logs p{font-size:9px}
+}
+
 </style>
 </head>
 <body>
@@ -331,8 +422,8 @@ footer{border-top:1px solid rgba(255,255,255,.1);font-family:"DM Sans",sans-seri
   <header id="top" class="hero">
     <div class="fx" aria-hidden="true"><i style="--s:28px;--x:4%;--y:72%;--d:7s"></i><i style="--s:16px;--x:38%;--y:12%;--d:5s"></i><i style="--s:40px;--x:46%;--y:80%;--d:9s"></i><i style="--s:20px;--x:62%;--y:4%;--d:6s"></i><i style="--s:24px;--x:92%;--y:60%;--d:8s"></i><i style="--s:14px;--x:20%;--y:30%;--d:4.5s"></i></div>
     <div class="copy">
-    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span><span class="brand-line">Crafty</span><span class="brand-line">Launcher</span></span></div><h1>Your worlds,\n beautifully in control.</h1>
-    <p class="lede">A considered home for your Minecraft worlds, standalone clients and modpacks. Crafty brings every setup into one fast, beautifully simple launcher.</p>
+    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span><span class="brand-line">Crafty</span><span class="brand-line">Launcher</span></span></div><h1>Your Minecraft setup.\nOne place to launch it all.</h1>
+    <p class="lede">Manage instances, mods, news and standalone clients from one desktop launcher. Crafty 3 keeps your Minecraft setup close, without getting in the way.</p>
     <div class="cta">
       <a class="btn primary" id="dl-main" href="#download">Download Crafty</a>
       <a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher">View on GitHub</a>
@@ -357,7 +448,36 @@ footer{border-top:1px solid rgba(255,255,255,.1);font-family:"DM Sans",sans-seri
         <button data-v="clients">Clients</button>
         <button data-v="news">News</button>
       </div>
-      <svg id="app" viewBox="0 0 1160 640" role="img" aria-label="Crafty Launcher window" style="width:100%;height:auto;display:block;font-family:system-ui,'Segoe UI',Ubuntu,sans-serif"></svg>
+      <div class="live-shot" aria-label="Crafty Launcher version 3 interface preview">
+  <div class="shot-main shot-window">
+    <div class="shot-title"><span>◆ Crafty</span><small>Crafty Launcher v3.0.0</small><span>⌄　×</span></div>
+    <div class="shot-toolbar"><b>◆ Crafty</b><span class="shot-active">Play</span><span>Mods</span><span>News</span><i></i><span class="shot-pill">Offline: Player</span><span class="shot-pill">Settings</span></div>
+    <div class="shot-heading">Instances <span>+ New Instance</span></div>
+    <div class="shot-empty">No instances yet. Click + New Instance to create one.</div>
+    <div class="shot-status">Showing 25 Modrinth results <span>Close Logs Window</span></div>
+  </div>
+  <div class="shot-settings shot-window">
+    <div class="shot-title"><span>Crafty — Settings</span><span>⌄　×</span></div>
+    <div class="shot-tabs"><b>General</b><b class="selected">Account</b><b>Horizon</b></div>
+    <h4>Account</h4>
+    <p>◉ Offline Mode　◯ Microsoft Account</p>
+    <label>Offline Username <span>Player</span></label>
+    <label>Microsoft Client ID <span>Default Crafty Azure Client ID</span></label>
+  </div>
+  <div class="shot-new shot-window">
+    <div class="shot-title"><span>Crafty — New Instance</span><span>⌄　×</span></div>
+    <div class="shot-tabs"><b>New Instance</b><b class="selected">Custom / Loader</b><b>Modrinth Modpack</b></div>
+    <p>Name: <span class="shot-input">My Instance</span></p>
+    <p>Loader: <b>◉ Fabric</b>　◯ Vanilla　◯ Quilt　◯ Forge　◯ NeoForge　◯ OneClient　◯ Horizon</p>
+    <p>Version filters: □ Snapshots　□ Beta　□ Alpha　☑ Classic (c0.30)</p>
+    <p>Minecraft: <span class="shot-input">26.4.1　⌄</span></p>
+    <p>RAM Allocation: <span class="shot-slider"></span>　<span class="shot-input">16384 MB</span></p>
+    <p>Loader version: <span class="shot-input">Latest　⌄</span></p>
+    <strong class="shot-create">Create Instance</strong>
+  </div>
+  <div class="shot-logs shot-window"><div class="shot-title"><span>Crafty — Logs</span><span>⌄　×</span></div><h4>Logs</h4><p>No logs yet.</p></div>
+</div>
+<svg id="app" viewBox="0 0 1160 640" role="img" aria-label="Crafty Launcher window" style="width:100%;height:auto;display:block;font-family:system-ui,'Segoe UI',Ubuntu,sans-serif"></svg>
     </div>
   </header>
 
