@@ -10,7 +10,7 @@
 <meta name="description" content="Crafty Launcher 3 is a lightweight Rust launcher for Minecraft Java Edition, ClassiCube, Horizon and Cinnabar. Manage instances, Modrinth modpacks, Java, accounts and themes on Windows and Linux.">
 <meta name="claude:search" content="Crafty Launcher 3 website showcasing Java Edition instances, ClassiCube, Horizon, Cinnabar, OneClient, Minecraft News, Modrinth, KDE Plasma theme, and Windows and Linux AppImage and RPM downloads.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#121614;--surface:#1f2924;--line:#31403a;--text:#e7f0ea;--muted:#9bada2;--accent:#74d17f;--on-accent:#0e1a12;
@@ -230,6 +230,94 @@ footer{font-family:ui-monospace,monospace;font-size:.75rem}
 #app [data-go]:hover{opacity:.82}
 @media(min-width:981px){.hero{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,4vw,64px)}}
 
+
+/* Crafty 3 — editorial black & amber direction, inspired by premium product landing pages */
+:root{
+ --bg:#090909;--surface:#151515;--line:rgba(255,255,255,.085);
+ --text:#f4f0e8;--muted:#a19d95;--accent:#d9a84e;--on-accent:#171108;
+ --ctl:#51483a;--glow-a:rgba(217,168,78,.10);--glow-b:rgba(217,168,78,.035);
+ --font:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+ color-scheme:dark;
+}
+:root[data-theme="crafty"],:root[data-theme="midnight"],:root[data-theme="mocha"],:root[data-theme="light"]{
+ --bg:#090909;--surface:#151515;--line:rgba(255,255,255,.085);
+ --text:#f4f0e8;--muted:#a19d95;--accent:#d9a84e;--on-accent:#171108;
+ --ctl:#51483a;--glow-a:rgba(217,168,78,.10);--glow-b:rgba(217,168,78,.035);color-scheme:dark
+}
+body{background:#090909;background-image:none;color:var(--text)}
+body::before{background:radial-gradient(ellipse 55% 28% at 50% 30%,rgba(217,168,78,.07),transparent 75%),linear-gradient(180deg,#090909 0%,#0a0a0a 70%,#090909 100%)}
+.wrap{max-width:1440px;padding:0 clamp(22px,5vw,76px)}
+.site-nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:26px;border-bottom:1px solid rgba(255,255,255,.07)}
+.site-nav .brand{font-size:1.02rem;letter-spacing:-.03em;gap:10px;color:#f5f1e8}
+.site-nav .brand svg{width:27px;height:27px;color:var(--accent)}
+.nav-links{display:flex;align-items:center;gap:clamp(18px,3vw,42px);margin-left:auto;margin-right:auto}
+.nav-links a{font-size:.82rem;color:#aaa69e;text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:#fff}
+.nav-cta{font-size:.78rem;font-weight:700;text-decoration:none;background:#eeeae1;color:#171510;border-radius:999px;padding:10px 16px}
+.nav-cta span{padding-left:8px;color:#8b6428}
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;min-height:0;padding:clamp(88px,12vh,148px) 0 0;text-align:center}
+.copy{display:flex;flex-direction:column;align-items:center;width:100%;position:relative;z-index:1}
+.copy:before{content:"CRAFTY LAUNCHER  /  VERSION 3";display:block;margin:0 0 28px;border:0;padding:0;color:var(--accent);font:700 .72rem/1 "DM Sans",sans-serif;letter-spacing:.18em}
+.hero-brand{flex-direction:column;gap:13px;margin:0 0 26px}
+.hero-brand svg{width:42px;height:42px;filter:none;color:var(--accent)}
+.hero-brand>span{display:block;font:500 1rem/1 "DM Sans",sans-serif;letter-spacing:.01em;color:var(--accent)}
+.hero-brand .brand-line{display:inline}
+.hero-brand .brand-line:first-child:after{content:" "}
+h1{font-family:"DM Serif Display",Georgia,serif;font-size:clamp(3.6rem,8vw,7.5rem);font-weight:400;line-height:.98;letter-spacing:-.045em;max-width:13ch;margin:0 auto 24px;text-wrap:balance}
+.lede{max-width:52ch;margin:0 auto 30px;color:#aaa69e;font-size:1rem;line-height:1.8}
+.cta{justify-content:center;gap:12px;margin-bottom:15px}
+.btn{border-radius:999px;border:1px solid transparent;padding:13px 23px;font-size:.86rem;font-weight:700;letter-spacing:0}
+.btn.primary{background:var(--accent);color:#171108;box-shadow:none}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.2);color:#e8e4dc}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.note{font-size:.66rem;letter-spacing:.08em;color:#77736c}
+.hero:after{display:none}
+.fx{display:none}
+.stage{width:100%;max-width:1180px;margin:clamp(70px,9vw,126px) auto 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+.stage:before,.stage:after{display:none}
+.themes{justify-content:center;font-size:.72rem;color:#77736c;gap:7px;margin-bottom:12px}
+.themes button{font-size:.72rem;padding:6px 11px;border:1px solid rgba(255,255,255,.12);background:#121212;color:#aaa69e;border-radius:999px}
+.themes button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#171108}
+#app{width:100%;height:auto;display:block;border-radius:13px 13px 0 0;overflow:hidden;box-shadow:0 28px 90px rgba(0,0,0,.32);mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%)}
+section{padding-top:clamp(100px,13vw,170px)}
+section h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:clamp(3rem,7vw,6.2rem);line-height:1;letter-spacing:-.035em;max-width:14ch;margin:0 auto 24px;text-align:center}
+.product-intro{max-width:60ch;text-align:center;margin:0 auto 48px;color:#aaa69e;font-size:.98rem;line-height:1.85}
+.product-grid{gap:20px}
+.product-panel{background:#111;border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:24px}
+.product-panel h3,.feature-card h3,.step h3,.dl h3{color:#f2eee6}
+.product-panel p,.feature-card p,.step p,.dl p,.faq p{color:#99958d;line-height:1.75}
+.mock-window{background:#151515;border:1px solid rgba(255,255,255,.08);box-shadow:none}
+.mock-title{background:#1b1b1b}
+.mock-form{background:#101010}
+.feature-detail{gap:0 28px}
+.feature-card{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;padding:25px 0;min-height:0;box-shadow:none}
+.feature-icon{width:34px;height:34px;border-radius:50%;background:rgba(217,168,78,.12);color:var(--accent);font-size:.72rem}
+.steps{gap:28px}
+.step{border-top:1px solid rgba(255,255,255,.16);padding:22px 0}
+.step:before{color:var(--accent);font-family:"DM Sans",sans-serif}
+.dl{gap:14px}
+.dl .box{background:#111;border:1px solid rgba(255,255,255,.09);border-radius:12px;box-shadow:none}
+.dl code.cmd{background:#0b0b0b;border-color:rgba(255,255,255,.08)}
+code{background:#171717;border-color:rgba(255,255,255,.1)}
+.os{color:var(--accent);font-family:"DM Sans",sans-serif;letter-spacing:.12em}
+.faq details{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;padding:19px 0}
+.faq summary{color:#eee9df}
+footer{border-top:1px solid rgba(255,255,255,.1);font-family:"DM Sans",sans-serif;font-size:.78rem;margin-top:100px;padding:28px 0 40px}
+@media(max-width:760px){
+ .site-nav{height:68px}.nav-links{display:none}.nav-cta{margin-left:auto}
+ .hero{padding-top:76px}.hero-brand{margin-bottom:20px}
+ h1{font-size:clamp(3.3rem,15vw,5.2rem);max-width:11ch}
+ .lede{font-size:.93rem;padding:0 5px}
+ .stage{margin-top:58px}.themes{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+ .themes span{white-space:nowrap}.themes button{white-space:nowrap}
+ #app{border-radius:9px 9px 0 0}
+ section{padding-top:86px}
+ .product-grid,.feature-detail,.steps,.faq,.dl{grid-template-columns:1fr}
+ section h2{text-align:left;margin-left:0;font-size:clamp(3rem,13vw,4.4rem)}
+ .product-intro{text-align:left;margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){.btn,.nav-links a{transition:none}}
+
 </style>
 </head>
 <body>
@@ -237,8 +325,8 @@ footer{font-family:ui-monospace,monospace;font-size:.75rem}
   <header id="top" class="hero">
     <div class="fx" aria-hidden="true"><i style="--s:28px;--x:4%;--y:72%;--d:7s"></i><i style="--s:16px;--x:38%;--y:12%;--d:5s"></i><i style="--s:40px;--x:46%;--y:80%;--d:9s"></i><i style="--s:20px;--x:62%;--y:4%;--d:6s"></i><i style="--s:24px;--x:92%;--y:60%;--d:8s"></i><i style="--s:14px;--x:20%;--y:30%;--d:4.5s"></i></div>
     <div class="copy">
-    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span><span class="brand-line">Crafty</span><span class="brand-line">Launcher</span></span></div><h1>Your worlds. Your clients. One control room.</h1>
-    <p class="lede">One calm place for your Minecraft worlds, standalone clients and modpacks. Crafty 3 brings your setup, desktop preferences and launch options together in one lightweight Rust app.</p>
+    <div class="hero-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z" fill="var(--accent)"/><path d="M3 7l9 5v10l-9-5z" fill="var(--accent)" opacity=".55"/><path d="M21 7l-9 5v10l9-5z" fill="var(--accent)" opacity=".8"/></svg><span><span class="brand-line">Crafty</span><span class="brand-line">Launcher</span></span></div><h1>Your worlds,\n beautifully in control.</h1>
+    <p class="lede">A considered home for your Minecraft worlds, standalone clients and modpacks. Crafty brings every setup into one fast, beautifully simple launcher.</p>
     <div class="cta">
       <a class="btn primary" id="dl-main" href="#download">Download Crafty</a>
       <a class="btn ghost" href="https://github.com/whyfle/Crafty-Launcher">View on GitHub</a>
